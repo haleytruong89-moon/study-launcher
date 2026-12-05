@@ -19,6 +19,7 @@ import { voiceFor } from "@/lib/binhYen/catalog";
 import { PillarCards } from "./pillars";
 import { FeelInvite, FeelWeek } from "./tabs";
 import { StudyCorner } from "./study-corner";
+import { DeskBand } from "./desk-band";
 import { WorldMini, WorldNudge } from "./world";
 import { worldProgress } from "@/lib/world/areas";
 import { ComicToday } from "./comic";
@@ -543,6 +544,8 @@ export function TodayScreen({
               {statusTop}
               {controls}
             </section>
+            {/* H2b: Bàn làm việc band (family switch in Luật trong nhà); display only. */}
+            {!studyFocus && <DeskBand s={s} color={color} />}
             <StudyCorner
               s={s}
               view={view}

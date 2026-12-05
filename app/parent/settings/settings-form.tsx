@@ -22,6 +22,7 @@ export interface SettingsValues {
   allowLocalFiles?: boolean;
   /** Góc bình yên (0008). Absent until that migration has run (then the section is hidden). */
   byEnabled?: boolean;
+  deskEnabled?: boolean;
   byStudyMinutes?: number;
   /** R8b break bank (0014). Absent until that migration has run (then the section is hidden). */
   breakTiers?: [number, number][];
@@ -81,13 +82,14 @@ export function SettingsForm({ initial, kids, byPushReady = false }: { initial: 
     () =>
       Object.fromEntries(
         Object.entries(initial)
-          .filter(([k]) => k !== "allowLocalFiles" && k !== "byEnabled" && k !== "breakTiers" && k !== "nightLockFrom" && k !== "nightLockTo")
+          .filter(([k]) => k !== "allowLocalFiles" && k !== "byEnabled" && k !== "deskEnabled" && k !== "breakTiers" && k !== "nightLockFrom" && k !== "nightLockTo")
           .map(([k, v]) => [k, String(v)]),
       ) as Record<keyof SettingsValues, string>,
   );
   const [tiers, setTiers] = useState<[string, string][]>(() => (initial.breakTiers ?? []).map(([f, b]) => [String(f), String(b)]));
   const [localFiles, setLocalFiles] = useState(initial.allowLocalFiles === true);
   const [byOn, setByOn] = useState(initial.byEnabled === true);
+  const [deskOn, setDeskOn] = useState(initial.deskEnabled === true);
   const [bedtimes, setBedtimes] = useState<Record<string, string>>(() => Object.fromEntries(kids.map((k) => [k.id, k.bedtime])));
   const [nightFrom, setNightFrom] = useState(initial.nightLockFrom ?? "00:00");
   const [nightTo, setNightTo] = useState(initial.nightLockTo ?? "07:00");
@@ -113,6 +115,7 @@ export function SettingsForm({ initial, kids, byPushReady = false }: { initial: 
       ...numbers,
       ...(initial.allowLocalFiles === undefined ? {} : { allowLocalFiles: localFiles }),
       ...(initial.byEnabled === undefined ? {} : { byEnabled: byOn }),
+      ...(initial.deskEnabled === undefined ? {} : { deskEnabled: deskOn }),
       ...(initial.breakTiers === undefined ? {} : { breakTiers }),
       ...(initial.nightLockFrom === undefined ? {} : { nightLockFrom: nightFrom, nightLockTo: nightTo }),
       bedtimes: kids.map((k) => ({ childId: k.id, bedtime: bedtimes[k.id] })),
@@ -215,6 +218,22 @@ export function SettingsForm({ initial, kids, byPushReady = false }: { initial: 
               <span className="text-xs font-normal text-ink/65">
                 Ví dụ app ôn thi .html, đề .pdf tải về hoặc nhận qua Zalo. Link trong file mà dẫn ra web vẫn bị chặn như thường. Cần extension bản mới (0.3).
               </span>
+            </span>
+          </label>
+        </fieldset>
+      )}
+
+      {initial.deskEnabled !== undefined && (
+        <fieldset aria-label="Bàn làm việc" className="flex flex-col gap-3 rounded-2xl bg-white p-4">
+          <legend className="float-left mb-1 text-xs font-extrabold tracking-wider text-ink/70 uppercase">Bàn làm việc</legend>
+          <p className="text-xs text-ink/70">
+            Thêm một dải trên đầu Góc học tập của các con: bài phải làm theo từng nguồn (bài trên lớp, việc hôm nay, app ôn tập của Xưởng), nút “Tự ghi việc ngoài app” và “Hôm nay con đã làm”. Chỉ hiển thị: không đổi giờ khóa/mở máy hay giờ tự do.
+          </p>
+          <label className="flex min-h-11 items-start gap-3 text-sm font-semibold">
+            <input type="checkbox" checked={deskOn} onChange={(e) => setDeskOn(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-accent" />
+            <span className="flex flex-col gap-0.5">
+              Bật Bàn làm việc cho cả nhà
+              <span className="text-xs font-normal text-ink/65">Tắt: Góc học tập về như cũ.</span>
             </span>
           </label>
         </fieldset>

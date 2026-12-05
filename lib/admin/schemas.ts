@@ -140,6 +140,8 @@ export const settingsSchema = z
     /** 0028 (parent 23/11/2026): the night lock; equal = off. Optional (absent before 0028). */
     nightLockFrom: timeOfDay.optional(),
     nightLockTo: timeOfDay.optional(),
+    /** 0034 (H2b, parent 05/12/2026): Bàn làm việc band on Góc học tập, whole family. Optional (absent before 0034). */
+    deskEnabled: z.boolean().optional(),
     bedtimes: z.array(z.object({ childId: z.uuid(), bedtime: timeOfDay })).max(10).default([]),
   })
   .refine((s) => s.trustDownPct <= s.trustUpPct, {
@@ -171,6 +173,7 @@ export function settingsToRow(s: SettingsInput) {
     ...(s.breakRunCapMinutes === undefined ? {} : { break_run_cap_minutes: s.breakRunCapMinutes }),
     ...(s.nightLockFrom === undefined ? {} : { night_lock_from: s.nightLockFrom }),
     ...(s.nightLockTo === undefined ? {} : { night_lock_to: s.nightLockTo }),
+    ...(s.deskEnabled === undefined ? {} : { desk_enabled: s.deskEnabled }),
   };
 }
 
