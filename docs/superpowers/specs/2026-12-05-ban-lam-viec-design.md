@@ -112,9 +112,9 @@ Giới hạn: việc ngoài các app đã nối chỉ có nhãn `parent` hoặc 
 
 | Lát | Nội dung | Ai | Phụ thuộc | Khi | Vì sao ở vị trí này |
 |---|---|---|---|---|---|
-| **H0** | Tài liệu này + plan H1 + bàn giao quy ước nguồn bài cho Project English OS, gia sư, Xưởng | C | — | 05/12 | Các Project khác cần quy ước để làm song song; gộp tài khoản (B2) là việc dài nhất, phải bắt đầu sớm nhất |
+| **H0** ✅ | Tài liệu này (#116) + bàn giao `docs/handover/2026-12-05-nguon-bai.md` cho Project English OS, gia sư, Xưởng | C | — | 05/12 | Các Project khác cần quy ước để làm song song; gộp tài khoản (B2) là việc dài nhất, phải bắt đầu sớm nhất |
 | **P2** | 2 con thử bản bấm thử, sửa theo góp ý | C + con | — | Trong tuần thi | Kiểm hướng với người dùng thật trước khi viết code giao diện (B8) |
-| **H1** | **Lõi Sổ học tập**: kiểu dữ liệu, chống trùng, phút đang làm, ô theo nguồn, nhãn nguồn (TS thuần) + bảng `study_log` + `study_log_reviews` (SQL 0032) | C | — | Ngay, không đổi giao diện của con | Mọi phần sau (Ví, Nhật ký, đối chiếu, ô English) đều ghi vào Sổ. Hình dạng Sổ khó đổi về sau, nên chốt và test kỹ trước |
+| **H1** ✅ (#117) | **Lõi Sổ học tập**: kiểu dữ liệu, chống trùng, phút đang làm, ô theo nguồn, nhãn nguồn (TS thuần) + bảng `study_log` + `study_log_reviews` (SQL 0032) | C | — | Ngay, không đổi giao diện của con | Mọi phần sau (Ví, Nhật ký, đối chiếu, ô English) đều ghi vào Sổ. Hình dạng Sổ khó đổi về sau, nên chốt và test kỹ trước |
 | **H2** | Bàn làm việc của con (giao diện mới, bật bằng cài đặt), đọc bài trên lớp + Xưởng; con tự ghi; Nhật ký học + Cần bố mẹ ở màn bố mẹ | C | H1, P2 | Sau thi | Có giá trị ngay với nguồn sẵn có trong Launcher; giao diện sửa theo góp ý P2 |
 | **H3** | Lõi Ví (V2) đọc từ Sổ; tự học thêm + kiểm tra 5 câu (V3 rút gọn) | C | H1, H2 | Sau H2 | Ví cần Sổ đã chạy thật vài ngày để tin số phút |
 | **H4** | Nguồn English: view `english.launcher_work_items` + báo cáo/nhịp; Launcher đọc, đối chiếu 21:00 | A làm phía English, C làm phía Launcher | B2 (gộp tài khoản) | Ngay khi A xong B2 | Ô English là mong muốn số 1 của bố mẹ, nhưng không làm được trước khi gộp tài khoản |
