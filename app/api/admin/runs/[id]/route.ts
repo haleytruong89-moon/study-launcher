@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { logRun } from "@/lib/desk/log";
 import { jsonError, readJson, requireParent, writeAudit } from "@/lib/admin/guard";
 
 const bodySchema = z.object({ verdict: z.enum(["ok", "not_ok"]).nullable() });
@@ -33,5 +34,6 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (!data || data.length === 0) return jsonError("Không tìm thấy việc đã xong này.", 404);
 
   await writeAudit(ctx, "run.verdict", { run_id: id.data, child_id: data[0]?.child_id ?? null, verdict });
+  await logRun(id.data, { by: ctx.userId, verdict }); // H2a: Đạt / Chưa đạt as a review
   return NextResponse.json({ ok: true });
 }

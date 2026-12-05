@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { logRun } from "@/lib/desk/log";
 import { jsonError, readJson, requireParent, writeAudit } from "@/lib/admin/guard";
 import { localDate } from "@/lib/time";
 
@@ -53,5 +54,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (hwErr) console.error("confirm homework update failed", hwErr.message);
 
   await writeAudit(ctx, "run.confirm_ok", { run_id: run.id, child_id: run.child_id });
+  await logRun(run.id as string, { by: ctx.userId, verdict: "ok" }); // H2a
   return NextResponse.json({ ok: true });
 }

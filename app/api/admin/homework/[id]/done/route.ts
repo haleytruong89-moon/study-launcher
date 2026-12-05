@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { logRun } from "@/lib/desk/log";
 import { jsonError, requireParent, writeAudit } from "@/lib/admin/guard";
 import { localDate } from "@/lib/time";
 
@@ -66,5 +67,6 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   if (!hw || hw.length === 0) return jsonError("Bài này đã xong rồi.", 409);
 
   await writeAudit(ctx, "homework.parent_done", { homework_item_id: item.id, run_id: runId, child_id: item.child_id, subject: item.subject });
+  await logRun(runId, { by: ctx.userId, verdict: "ok" }); // H2a
   return NextResponse.json({ ok: true });
 }
