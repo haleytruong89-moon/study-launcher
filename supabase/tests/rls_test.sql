@@ -1668,7 +1668,7 @@ select test_helpers.expect_count('parentB sees only family B lines (1)', (select
 select test_helpers.expect_count('parentB sees no family A review', (select count(*) from public.study_log_reviews), 0);
 
 reset role;
--- 0033 Bàn làm việc switch (H2a): one per family, off by default.
+-- 0034 Bàn làm việc switch (H2a): one per family, off by default.
 select test_helpers.expect_count('family_settings desk_enabled is off by default',
   (select count(*) from public.family_settings where desk_enabled = false), 2);
 

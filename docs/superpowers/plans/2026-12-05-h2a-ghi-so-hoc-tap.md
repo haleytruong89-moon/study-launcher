@@ -5,9 +5,11 @@
 
 **Goal:** Start filling the study log (`public.study_log`, SQL 0032) with real data from what the children already do in the Launcher, add the child's "Tự ghi việc ngoài app" route, and the family switch for Bàn làm việc. No screen changes.
 
-**Architecture:** Two pure modules turn a finished task run or a self-report into one study-log line (`lib/desk/runLine.ts`, `lib/desk/selfReport.ts`). One server module writes lines once (insert on conflict do nothing) and parents' verdicts as reviews (`lib/desk/log.ts`); it never throws, so logging can never break finishing a task or grading it. Four existing routes call it after their own write; one new route takes the child's self-report. SQL 0033 adds `family_settings.desk_enabled` (default off; read from H2b).
+**Architecture:** Two pure modules turn a finished task run or a self-report into one study-log line (`lib/desk/runLine.ts`, `lib/desk/selfReport.ts`). One server module writes lines once (insert on conflict do nothing) and parents' verdicts as reviews (`lib/desk/log.ts`); it never throws, so logging can never break finishing a task or grading it. Four existing routes call it after their own write; one new route takes the child's self-report. SQL 0034 adds `family_settings.desk_enabled` (default off; read from H2b).
 
 **Tech Stack:** Next.js route handlers, Supabase (service_role on the server only), zod 4, Vitest, Playwright e2e.
+
+**Renumbered 05/12/2026:** the migration is 0034 (0033 went to the tutor's Launcher views, #119).
 
 **Spec:** `docs/superpowers/specs/2026-12-05-ban-lam-viec-design.md` §4.4, §5, §7 (H2); parent decisions 05/12/2026 for H2: 1A, 2B, 3A ("Góc học tập" name kept), 4A (study_apps already has `child_id`).
 
@@ -19,7 +21,7 @@
 - Bài trên lớp (homework): `source = 'school'`, `provenance = 'parent'` (waits for a parent); "Nhờ bố mẹ xem" ok and "Con đã làm" add a `confirmed` review at once.
 - Minutes of a timed task: server `done_at − started_at`, whole minutes, capped 180. A line is written once per run: `report_key = 'run:<run id>'`.
 - Self-report: `source = provenance = 'self'`, `report_key = 'self:<clientId>'` (a resent form is logged once), ≤ 20 per child per day (429), minutes 0–180, note ≤ 80 characters.
-- Migration 0033: additive, idempotent, one transaction; test in `supabase/tests/rls_test.sql`; `bash scripts/test-db.sh` green.
+- Migration 0034: additive, idempotent, one transaction; test in `supabase/tests/rls_test.sql`; `bash scripts/test-db.sh` green.
 - One branch `feature/h2a-ghi-so-hoc-tap`, one PR into `main`. Do not merge.
 
 ## Review Focus
@@ -37,7 +39,7 @@
 | `lib/desk/log.ts` | Server: insert a line once, log a run (+ review), log a self-report with the daily limit |
 | `app/api/desk/self-report/route.ts` | Child route for "Tự ghi việc ngoài app" |
 | `app/api/tasks/finish/route.ts`, `app/api/admin/runs/[id]/route.ts`, `app/api/admin/runs/[id]/confirm/route.ts`, `app/api/admin/homework/[id]/done/route.ts` | One `await logRun(...)` each after their own write |
-| `supabase/migrations/0033_desk_enabled.sql` | `family_settings.desk_enabled` |
+| `supabase/migrations/0034_desk_enabled.sql` | `family_settings.desk_enabled` |
 | `e2e/h2a.spec.ts` | Finish → line; Đạt / Chưa đạt → reviews; self-report once, limits, child only |
 
 ---
@@ -612,27 +614,27 @@ git commit -m "feat(desk): log finished runs, verdicts and self-reports to the s
 
 ---
 
-### Task 4: SQL 0033 — the family switch
+### Task 4: SQL 0034 — the family switch
 
 **Files:**
-- Create: `supabase/migrations/0033_desk_enabled.sql`
+- Create: `supabase/migrations/0034_desk_enabled.sql`
 - Modify: `supabase/tests/rls_test.sql` (before the closing `reset role;` / `drop schema test_helpers cascade;`)
 
 - [ ] **Step 1: Write the failing test**
 
 ```sql
 reset role;
--- 0033 Bàn làm việc switch (H2a): one per family, off by default.
+-- 0034 Bàn làm việc switch (H2a): one per family, off by default.
 select test_helpers.expect_count('family_settings desk_enabled is off by default',
   (select count(*) from public.family_settings where desk_enabled = false), 2);
 ```
 
 - [ ] **Step 2: Run it to see it fail** — `bash scripts/test-db.sh` → FAIL: column "desk_enabled" does not exist.
 
-- [ ] **Step 3: Write `supabase/migrations/0033_desk_enabled.sql`**
+- [ ] **Step 3: Write `supabase/migrations/0034_desk_enabled.sql`**
 
 ```sql
--- 0033_desk_enabled.sql — H2a: the family switch for Bàn làm việc (parent decision 05/12/2026:
+-- 0034_desk_enabled.sql — H2a: the family switch for Bàn làm việc (parent decision 05/12/2026:
 -- the whole family at once). ADDITIVE and idempotent: one column, off by default. Nothing reads
 -- it until H2b; the start page stays as it is. Parents change it with their existing
 -- family_settings update rights (RLS unchanged).
@@ -645,8 +647,8 @@ alter table public.family_settings
 - [ ] **Step 5: Commit**
 
 ```bash
-git add supabase/migrations/0033_desk_enabled.sql supabase/tests/rls_test.sql
-git commit -m "feat(db): 0033 family switch for Bàn làm việc (off by default)"
+git add supabase/migrations/0034_desk_enabled.sql supabase/tests/rls_test.sql
+git commit -m "feat(db): 0034 family switch for Bàn làm việc (off by default)"
 ```
 
 ---
@@ -656,11 +658,11 @@ git commit -m "feat(db): 0033 family switch for Bàn làm việc (off by default
 - [ ] **Step 1:** Append to `docs/PROGRESS.md`:
 
 ```markdown
-| 05/12/2026 | H2a Ghi Sổ học tập | `feature/h2a-ghi-so-hoc-tap` → `main`: Xong của con, Đạt / Chưa đạt, "Nhờ bố mẹ xem" và "Con đã làm" ghi vào `study_log` (+ duyệt); route `POST /api/desk/self-report`; SQL 0033 `family_settings.desk_enabled` (tắt). Không đổi màn hình | H2b Bàn làm việc (giữ tên Góc học tập) sau thi | **SQL 0033 tự chạy khi merge**: thêm 1 cột, mặc định tắt |
+| 05/12/2026 | H2a Ghi Sổ học tập | `feature/h2a-ghi-so-hoc-tap` → `main`: Xong của con, Đạt / Chưa đạt, "Nhờ bố mẹ xem" và "Con đã làm" ghi vào `study_log` (+ duyệt); route `POST /api/desk/self-report`; SQL 0034 `family_settings.desk_enabled` (tắt). Không đổi màn hình | H2b Bàn làm việc (giữ tên Góc học tập) sau thi | **SQL 0034 tự chạy khi merge**: thêm 1 cột, mặc định tắt |
 ```
 
 - [ ] **Step 2:** `npm run typecheck && npm run lint && npm test && bash scripts/test-db.sh` → all green.
-- [ ] **Step 3:** Commit, push `feature/h2a-ghi-so-hoc-tap`, open the PR (Vietnamese: làm gì · cách thử · **SQL 0033** · tiêu chí).
+- [ ] **Step 3:** Commit, push `feature/h2a-ghi-so-hoc-tap`, open the PR (Vietnamese: làm gì · cách thử · **SQL 0034** · tiêu chí).
 
 ## Self-review
 
