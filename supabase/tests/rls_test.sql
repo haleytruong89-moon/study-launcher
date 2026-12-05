@@ -1596,5 +1596,77 @@ select test_helpers.expect_count('parentA delete did not touch family B', (selec
 select test_helpers.expect_count('ext_version column exists', (select count(*) from information_schema.columns where table_name = 'extension_devices' and column_name = 'ext_version'), 1);
 
 reset role;
+-- 0032 Sổ học tập: only the server writes lines; the child reads own, parents read the family and add reviews.
+insert into public.study_log (id, family_id, child_id, source, report_key, title, active_minutes, provenance, local_date, occurred_at) values
+  ('30000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'english', 'en-r1', 'Unit 5 · Reading', 45, 'app', current_date, now()),
+  ('30000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c2', 'self', 'self-1', 'Học thêm ở trung tâm', 60, 'self', current_date, now()),
+  ('30000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-0000000000b1', 'school', 'sch-1', 'Văn', 0, 'parent', current_date, now());
+do $$
+begin
+  insert into public.study_log (family_id, child_id, source, report_key, title, active_minutes, provenance, local_date, occurred_at)
+  values ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'english', 'en-r1', 'Gửi lại', 45, 'app', current_date, now());
+  raise exception 'FAIL: the same report was logged twice';
+exception when unique_violation then raise notice 'ok: a report key is logged once';
+end $$;
+do $$
+begin
+  update public.study_log set active_minutes = 90 where id = '30000000-0000-0000-0000-000000000001';
+  raise exception 'FAIL: a study_log line was changed';
+exception when insufficient_privilege then raise notice 'ok: study_log is append-only';
+end $$;
+do $$
+begin
+  insert into public.study_log (family_id, child_id, source, report_key, title, active_minutes, provenance, local_date, occurred_at)
+  values ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000b1', 'english', 'x', 'Sai nhà', 5, 'app', current_date, now());
+  raise exception 'FAIL: a line for a child of another family was accepted';
+exception when foreign_key_violation then raise notice 'ok: the child belongs to the line''s family';
+end $$;
+do $$
+begin
+  insert into public.study_log (family_id, child_id, source, report_key, title, active_minutes, provenance, local_date, occurred_at)
+  values ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'english', 'big', 'Quá dài', 181, 'app', current_date, now());
+  raise exception 'FAIL: 181 active minutes accepted';
+exception when check_violation then raise notice 'ok: at most 180 active minutes';
+end $$;
+select test_helpers.expect_count('study_log has RLS on', (select count(*) from pg_class where oid = 'public.study_log'::regclass and relrowsecurity), 1);
+select test_helpers.expect_count('study_log_reviews has RLS on', (select count(*) from pg_class where oid = 'public.study_log_reviews'::regclass and relrowsecurity), 1);
+select test_helpers.expect_count('anon cannot read study_log', (select case when has_table_privilege('anon', 'public.study_log', 'SELECT') then 1 else 0 end), 0);
+select test_helpers.expect_count('authenticated cannot insert study_log', (select case when has_table_privilege('authenticated', 'public.study_log', 'INSERT') then 1 else 0 end), 0);
+select test_helpers.expect_count('authenticated cannot update reviews', (select case when has_table_privilege('authenticated', 'public.study_log_reviews', 'UPDATE') then 1 else 0 end), 0);
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c1', false);
+select test_helpers.expect_count('child 1 sees only own study lines (1)', (select count(*) from public.study_log), 1);
+do $$
+begin
+  insert into public.study_log_reviews (family_id, log_id, decision) values ('10000000-0000-0000-0000-00000000000a', '30000000-0000-0000-0000-000000000001', 'confirmed');
+  raise exception 'FAIL: a child reviewed a study line';
+exception when insufficient_privilege then raise notice 'ok: a child cannot review';
+end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+select test_helpers.expect_count('parentA sees family A study lines (2)', (select count(*) from public.study_log), 2);
+insert into public.study_log_reviews (family_id, log_id, decision) values ('10000000-0000-0000-0000-00000000000a', '30000000-0000-0000-0000-000000000002', 'confirmed');
+select test_helpers.expect_count('parentA confirmed the self-reported line', (select count(*) from public.study_log_reviews where created_by = '00000000-0000-0000-0000-0000000000a1'), 1);
+do $$
+begin
+  insert into public.study_log_reviews (family_id, log_id, decision) values ('10000000-0000-0000-0000-00000000000b', '30000000-0000-0000-0000-000000000003', 'rejected');
+  raise exception 'FAIL: parentA reviewed a family B line';
+exception when insufficient_privilege then raise notice 'ok: parentA cannot review family B';
+end $$;
+do $$
+begin
+  insert into public.study_log_reviews (family_id, log_id, decision) values ('10000000-0000-0000-0000-00000000000a', '30000000-0000-0000-0000-000000000003', 'rejected');
+  raise exception 'FAIL: a review was tied to a line of another family';
+exception when foreign_key_violation then raise notice 'ok: a review belongs to its line''s family';
+end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c2', false);
+select test_helpers.expect_count('child 2 sees the review of own line (1)', (select count(*) from public.study_log_reviews), 1);
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c1', false);
+select test_helpers.expect_count('child 1 sees no review of another child', (select count(*) from public.study_log_reviews), 0);
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b1', false);
+select test_helpers.expect_count('parentB sees only family B lines (1)', (select count(*) from public.study_log), 1);
+select test_helpers.expect_count('parentB sees no family A review', (select count(*) from public.study_log_reviews), 0);
+
+reset role;
 drop schema test_helpers cascade;
 \echo RLS OK
