@@ -12,7 +12,8 @@ import { admin, env, login } from "./helpers";
 
 const SLUG = "e2e-on-tap";
 const MARK = "E2E-ON-TAP-OK";
-// The app writes a mark, then tries the network: the CSP must refuse it (connect-src 'none').
+// The app writes a mark, then tries another Launcher API: the CSP must refuse it (only the
+// progress path is open, H6a — see s-on-tap-tien-do.spec.ts).
 const APP_HTML = `<!doctype html><html><head><meta charset="utf-8"><title>App thử</title></head><body>
 <h1 id="m">${MARK}</h1><p id="net">chưa thử</p>
 <script>
@@ -70,7 +71,7 @@ test("App ôn tập: upload, open with no network, the child sees it, turned off
     // The app page: the app runs, has no network, carries the strict headers.
     const res = await parent.goto(`/on-tap/${SLUG}`);
     expect(res?.status()).toBe(200);
-    expect(res?.headers()["content-security-policy"]).toContain("connect-src 'none'");
+    expect(res?.headers()["content-security-policy"]).toContain(`connect-src ${new URL(baseURL ?? "").origin}/api/on-tap/tien-do/`);
     expect(res?.headers()["cache-control"]).toContain("no-store");
     await expect(parent.locator("#m")).toHaveText(MARK);
     await expect(parent.locator("#net")).toHaveText("không có mạng");

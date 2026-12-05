@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { STUDY_APP_HEADERS, isStudyAppPathOf, isValidStudyAppSlug } from "@/lib/studyApps";
+import { isStudyAppPathOf, isValidStudyAppSlug, studyAppHeaders } from "@/lib/studyApps";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +12,7 @@ const NOT_FOUND = "Không tìm thấy app ôn tập này (có thể bố mẹ đ
  * with the viewer's own session. RLS decides who sees what: a parent sees every app of the family
  * (also the ones turned off, to try them); a child only the active apps meant for them or for the
  * whole family. Served on the Launcher's address, so the locked laptop and the iPad open it with
- * the Launcher login alone. The page gets no network at all (STUDY_APP_CSP).
+ * the Launcher login alone. The page may only fetch its own progress path (H6a, studyAppCsp).
  */
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -36,7 +36,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   const { data: file, error } = await db.storage.from("study-apps").download(app.file_path);
   if (error || !file) return notFound();
 
-  return new Response(file, { headers: { ...STUDY_APP_HEADERS, Vary: "Cookie" } });
+  return new Response(file, { headers: { ...studyAppHeaders(process.env.NEXT_PUBLIC_APP_URL), Vary: "Cookie" } });
 }
 
 function notFound() {

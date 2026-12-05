@@ -210,6 +210,11 @@ test("S1 settings: parent changes family rules and a bedtime; they persist and a
   expect(s).toEqual({ free_minutes: 40, break_minutes: 10, break_tiers: [[45, 10], [90, 30], [120, 45], [180, 60]], break_max_per_day: 6 });
   const { data: log } = await admin().from("audit_log").select("action").eq("action", "settings.update");
   expect(log?.length).toBeGreaterThanOrEqual(1);
+
+  // CI runs at any hour. The default night lock (00:00–07:00 VN) would turn every later test that
+  // opens the laptop (break, free time, sick day...) into LOCK_NIGHT, so from here on the e2e family
+  // has no night lock (from = to). The night lock itself is unit-tested (tests/dayState.test.ts).
+  await admin().from("family_settings").update({ night_lock_from: "00:00", night_lock_to: "00:00" }).not("family_id", "is", null);
 });
 
 test("S1 slots: parent adds a subject app; its domains are stored for the allowlist", async ({ page }) => {

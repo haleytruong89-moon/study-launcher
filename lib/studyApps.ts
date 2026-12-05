@@ -54,38 +54,62 @@ export function isStudyAppPathOf(path: string, familyId: string): boolean {
   return rest.length === 0 && family === familyId && !!name && /^[a-z0-9-]+\.html$/.test(name);
 }
 
+/** The one path an app page may call (H6a): its progress, kept by the Launcher. */
+export const STUDY_APP_PROGRESS_PATH = "/api/on-tap/tien-do/";
+
+/** "https://x.vercel.app/anything" → "https://x.vercel.app"; anything else (unset, not http[s]) → "". */
+export function appOrigin(appUrl: string | undefined): string {
+  try {
+    const u = new URL(appUrl ?? "");
+    return u.protocol === "https:" || u.protocol === "http:" ? u.origin : "";
+  } catch {
+    return "";
+  }
+}
+
 /**
  * Content-Security-Policy of an app page. The app runs on the Launcher's own address, so it gets
- * NO network at all (no fetch, no images or fonts from other sites, no forms): its own inline
- * script and styles, data:/blob: pictures, and nothing else. Never framed by another site.
+ * almost no network (no images or fonts from other sites, no forms, no other Launcher API): its own
+ * inline script and styles, data:/blob: pictures, and ONE path to fetch, its progress at
+ * <Launcher>/api/on-tap/tien-do/ (H6a, letter of Xưởng 06/12/2026). The path is spelled out with the
+ * full origin because CSP has no "'self' + path"; a source ending in "/" matches that folder only.
+ * Without a known Launcher address the app gets no network at all, as before. Never framed.
  */
-export const STUDY_APP_CSP = [
-  "default-src 'none'",
-  "script-src 'unsafe-inline'",
-  "style-src 'unsafe-inline'",
-  "img-src data: blob:",
-  "font-src data:",
-  "connect-src 'none'",
-  "media-src 'none'",
-  "object-src 'none'",
-  "frame-src 'none'",
-  "worker-src 'none'",
-  "manifest-src 'none'",
-  "frame-ancestors 'none'",
-  "base-uri 'none'",
-  "form-action 'none'",
-].join("; ");
+export function studyAppCsp(appUrl: string | undefined): string {
+  const origin = appOrigin(appUrl);
+  return [
+    "default-src 'none'",
+    "script-src 'unsafe-inline'",
+    "style-src 'unsafe-inline'",
+    "img-src data: blob:",
+    "font-src data:",
+    origin ? `connect-src ${origin}${STUDY_APP_PROGRESS_PATH}` : "connect-src 'none'",
+    "media-src 'none'",
+    "object-src 'none'",
+    "frame-src 'none'",
+    "worker-src 'none'",
+    "manifest-src 'none'",
+    "frame-ancestors 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join("; ");
+}
 
-/** Response headers of an app page (also set for /on-tap/:slug in next.config.ts). */
-export const STUDY_APP_HEADERS: Record<string, string> = {
-  "Content-Type": "text/html; charset=utf-8",
-  "Content-Security-Policy": STUDY_APP_CSP,
-  "Referrer-Policy": "no-referrer",
-  "X-Content-Type-Options": "nosniff",
-  "X-Robots-Tag": "noindex, nofollow",
-  // A replaced app must show at once; the file is small.
-  "Cache-Control": "private, no-store",
-};
+/**
+ * Response headers of an app page (also set for /on-tap/:slug in next.config.ts — both read the same
+ * NEXT_PUBLIC_APP_URL, so the two CSP copies always agree; two different ones would intersect).
+ */
+export function studyAppHeaders(appUrl: string | undefined): Record<string, string> {
+  return {
+    "Content-Type": "text/html; charset=utf-8",
+    "Content-Security-Policy": studyAppCsp(appUrl),
+    "Referrer-Policy": "no-referrer",
+    "X-Content-Type-Options": "nosniff",
+    "X-Robots-Tag": "noindex, nofollow",
+    // A replaced app must show at once; the file is small.
+    "Cache-Control": "private, no-store",
+  };
+}
 
 /** The address to paste into a supplementary task's Link: https://<launcher>/on-tap/<slug>. */
 export function studyAppUrl(appUrl: string | undefined, slug: string): string {
