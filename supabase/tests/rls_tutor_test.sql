@@ -430,4 +430,72 @@ select test_helpers.expect_count('D32: parent sees family feedback', (select cou
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b1', false);
 select test_helpers.expect_count('D32: other family sees nothing', (select count(*) from tutor.message_feedback), 0);
 reset role;
+
+-- 0033: tutor → Launcher windows (handover 2026-12-05 §2–§3, gia-su D39) ---------------------------------
+insert into tutor.study_sessions (id, family_id, child_id, device, status, date_vn, prompt_version, model_main) values
+  ('30000000-0000-0000-0000-000000000033', '10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'laptop', 'ended', current_date, 'v0.13', 'sonnet')
+on conflict do nothing;
+insert into tutor.problems (id, family_id, child_id, session_id, status, pack_slug, pack_title, item_ref, nhiem_vu) values
+  ('31000000-0000-0000-0000-000000000331', '10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', '30000000-0000-0000-0000-000000000033', 'self_solved', 'uoc-va-boi', 'Ôn ƯCLN', 'cau-4', 'run-1'),
+  ('31000000-0000-0000-0000-000000000332', '10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', '30000000-0000-0000-0000-000000000033', 'saved_for_later', null, null, null, null)
+on conflict do nothing;
+-- Pack problem: the child acts at 20:00, 20:02, 20:10, 20:11 (a tick), then again 3 hours later. Free question: one message.
+insert into tutor.messages (family_id, child_id, problem_id, role, content, created_at)
+select '10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', pid, role, txt, (current_date - 2) + t
+from (values
+  ('31000000-0000-0000-0000-000000000331'::uuid, 'child', 'tìm ƯCLN(96, 144)', interval '20 hours'),
+  ('31000000-0000-0000-0000-000000000331'::uuid, 'tutor', 'Cô hiểu đề là…', interval '20 hours 1 minute'),
+  ('31000000-0000-0000-0000-000000000331'::uuid, 'child', 'Liệt kê ước', interval '20 hours 2 minutes'),
+  ('31000000-0000-0000-0000-000000000331'::uuid, 'child', 'em làm ra 48', interval '20 hours 10 minutes'),
+  ('31000000-0000-0000-0000-000000000331'::uuid, 'system', 'plan:tick:1', interval '20 hours 11 minutes'),
+  ('31000000-0000-0000-0000-000000000331'::uuid, 'child', 'em quay lại', interval '23 hours 11 minutes'),
+  ('31000000-0000-0000-0000-000000000332'::uuid, 'child', 'tính 3/4 + 1/6', interval '20 hours 20 minutes')
+) as v(pid, role, txt, t);
+
+select test_helpers.expect_count('0033: work items window is empty (the tutor gives no work)',
+  (select count(*) from tutor.launcher_work_items), 0);
+select test_helpers.expect_count('0033: pack stretch 1 = 9 active minutes (2 + 5 + 1 + 1)',
+  (select active_minutes from tutor.launcher_reports where report_key like 'buoi:30000000-0000-0000-0000-000000000033:uoc-va-boi:%'
+     order by occurred_at limit 1), 9);
+select test_helpers.expect_count('0033: a new stretch after 30 min quiet (1 minute)',
+  (select active_minutes from tutor.launcher_reports where report_key like 'buoi:30000000-0000-0000-0000-000000000033:uoc-va-boi:%'
+     order by occurred_at desc limit 1), 1);
+select test_helpers.expect_count('0033: pack row says solved, keeps the run code and the pack title',
+  (select count(*) from tutor.launcher_reports where report_key like 'buoi:30000000-0000-0000-0000-000000000033:uoc-va-boi:%'
+     and passed = true and nhiem_vu = 'run-1' and title = 'Hỏi cô – Ôn ƯCLN (1 bài)' and result = 'Tự làm xong 1/1 bài'
+     and source = 'tutor' and subject = 'Toán' and work_ref is null), 2);
+select test_helpers.expect_count('0033: free question row: own key, passed null (never false), saved for teacher',
+  (select count(*) from tutor.launcher_reports where report_key like 'buoi:30000000-0000-0000-0000-000000000033:tu-do:%'
+     and passed is null and active_minutes = 1 and result = 'Tự làm xong 0/1 bài · để dành hỏi thầy 1'), 1);
+select test_helpers.expect_count('0033: the report key does not change between reads',
+  (select count(distinct report_key) from (select report_key from tutor.launcher_reports union all
+     select report_key from tutor.launcher_reports) k where report_key like 'buoi:30000000-0000-0000-0000-000000000033:%'), 3);
+do $$
+begin
+  begin
+    update tutor.problems set pack_slug = 'Bad Slug!' where id = '31000000-0000-0000-0000-000000000331';
+    raise exception 'FAIL: bad pack slug accepted';
+  exception when check_violation then raise notice 'ok: 0033: pack slug format';
+  end;
+end $$;
+set role service_role;
+select test_helpers.expect_count('0033: the Launcher server reads the reports window',
+  (select count(*) from tutor.launcher_reports where report_key like 'buoi:30000000-0000-0000-0000-000000000033:%'), 3);
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c1', false);
+do $$
+begin
+  begin
+    perform 1 from tutor.launcher_reports limit 1;
+    raise exception 'FAIL: a child read the Launcher window';
+  exception when insufficient_privilege then raise notice 'ok: 0033: children and parents cannot read the windows';
+  end;
+  begin
+    perform 1 from tutor.launcher_work_items limit 1;
+    raise exception 'FAIL: a child read the Launcher window';
+  exception when insufficient_privilege then raise notice 'ok: 0033: work items window closed to the browser';
+  end;
+end $$;
+reset role;
 do $$ begin raise notice 'TUTOR RLS OK'; end $$;
