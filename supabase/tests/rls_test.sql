@@ -1673,5 +1673,73 @@ select test_helpers.expect_count('family_settings desk_enabled is off by default
   (select count(*) from public.family_settings where desk_enabled = false), 2);
 
 reset role;
+-- 0035 Đồng bộ tiến độ ôn tập (H6a): only the server writes events; everyone reads own rows,
+-- parents read the family; append-only; the same event twice is one row.
+insert into public.study_app_progress (family_id, profile_id, slug, event_id, ts, ev) values
+  ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'hk1-toan-9', 'e1', 1765000000000, '{"id":"e1","ts":1765000000000,"q":1}'),
+  ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'hk1-toan-9', 'e2', 1765000000500, '{"id":"e2","ts":1765000000500,"q":2}'),
+  ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c2', 'hk1-toan-9', 'e1', 1765000000000, '{"id":"e1","ts":1765000000000,"q":1}'),
+  ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000a1', 'hk1-toan-9', 'p1', 1765000000000, '{"id":"p1","ts":1765000000000}'),
+  ('10000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-0000000000d1', 'hk1-toan-9', 'e1', 1765000000000, '{"id":"e1","ts":1765000000000}');
+insert into public.study_app_progress (family_id, profile_id, slug, event_id, ts, ev) values
+  ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'hk1-toan-9', 'e2', 1765000000500, '{"id":"e2","ts":1765000000500,"q":2}'),
+  ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'hk1-toan-9', 'e3', 1765000000900, '{"id":"e3","ts":1765000000900,"q":3}')
+on conflict do nothing;
+select test_helpers.expect_count('progress: a resent event is one row, the new one is added (3)',
+  (select count(*) from public.study_app_progress where profile_id = '00000000-0000-0000-0000-0000000000c1'), 3);
+do $$
+begin
+  update public.study_app_progress set ts = 1 where event_id = 'e1';
+  raise exception 'FAIL: a progress event was changed';
+exception when insufficient_privilege then raise notice 'ok: study_app_progress is append-only';
+end $$;
+do $$
+begin
+  insert into public.study_app_progress (family_id, profile_id, slug, event_id, ts, ev)
+  values ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000d1', 'hk1-toan-9', 'x1', 1, '{}');
+  raise exception 'FAIL: progress of a child of another family was accepted';
+exception when foreign_key_violation then raise notice 'ok: the profile belongs to the row''s family';
+end $$;
+do $$
+begin
+  insert into public.study_app_progress (family_id, profile_id, slug, event_id, ts, ev)
+  values ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'hk1-toan-9', 'Bad-ID', 1, '{}');
+  raise exception 'FAIL: a malformed event id was accepted';
+exception when check_violation then raise notice 'ok: event id is a-z0-9, at most 40';
+end $$;
+do $$
+begin
+  insert into public.study_app_progress (family_id, profile_id, slug, event_id, ts, ev)
+  values ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'hk1-toan-9', 'big', 1,
+          jsonb_build_object('x', (select string_agg(md5(i::text), '') from generate_series(1, 200) i)));
+  raise exception 'FAIL: an event over 2 KB was accepted';
+exception when check_violation then raise notice 'ok: an event is at most 2 KB';
+end $$;
+select test_helpers.expect_count('study_app_progress has RLS on', (select count(*) from pg_class where oid = 'public.study_app_progress'::regclass and relrowsecurity), 1);
+select test_helpers.expect_count('anon cannot read progress', (select case when has_table_privilege('anon', 'public.study_app_progress', 'SELECT') then 1 else 0 end), 0);
+select test_helpers.expect_count('authenticated cannot insert progress', (select case when has_table_privilege('authenticated', 'public.study_app_progress', 'INSERT') then 1 else 0 end), 0);
+select test_helpers.expect_count('authenticated cannot update progress', (select case when has_table_privilege('authenticated', 'public.study_app_progress', 'UPDATE') then 1 else 0 end), 0);
+select test_helpers.expect_count('authenticated cannot delete progress', (select case when has_table_privilege('authenticated', 'public.study_app_progress', 'DELETE') then 1 else 0 end), 0);
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c1', false);
+select test_helpers.expect_count('child 1 sees only own progress (3)', (select count(*) from public.study_app_progress), 3);
+do $$
+begin
+  insert into public.study_app_progress (family_id, profile_id, slug, event_id, ts, ev)
+  values ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c2', 'hk1-toan-9', 'evil', 1, '{}');
+  raise exception 'FAIL: child 1 wrote progress for child 2';
+exception when insufficient_privilege then raise notice 'ok: a child cannot write progress directly';
+end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c2', false);
+select test_helpers.expect_count('child 2 sees only own progress, not child 1 (1)', (select count(*) from public.study_app_progress), 1);
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+select test_helpers.expect_count('parentA reads the family progress (5)', (select count(*) from public.study_app_progress), 5);
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b1', false);
+select test_helpers.expect_count('parentB sees only family B progress (1)', (select count(*) from public.study_app_progress), 1);
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000d1', false);
+select test_helpers.expect_count('child of B sees only own progress (1)', (select count(*) from public.study_app_progress), 1);
+
+reset role;
 drop schema test_helpers cascade;
 \echo RLS OK

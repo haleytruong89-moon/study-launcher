@@ -119,6 +119,7 @@ Giới hạn: việc ngoài các app đã nối chỉ có nhãn `parent` hoặc 
 | **H3** | Lõi Ví (V2) đọc từ Sổ; tự học thêm + kiểm tra 5 câu (V3 rút gọn) | C | H1, H2 | Sau H2 | Ví cần Sổ đã chạy thật vài ngày để tin số phút |
 | **H4** | Nguồn English: view `english.launcher_work_items` + báo cáo/nhịp; Launcher đọc, đối chiếu 21:00 | A làm phía English, C làm phía Launcher | B2 (gộp tài khoản) | Ngay khi A xong B2 | Ô English là mong muốn số 1 của bố mẹ, nhưng không làm được trước khi gộp tài khoản |
 | **H5** | Gia sư: màn bố mẹ giao gói + view bài đang chờ + báo cáo | B + C | H1 | HK2 | Gia sư hiện chưa có gói nào được giao; cần màn giao gói trước |
+| **H6a** | Xưởng: đồng bộ tiến độ app ôn giữa các máy `GET/POST /api/on-tap/tien-do/<slug>` (SQL 0035, `docs/handover/2026-12-06-tien-do-on-tap.md`) | C | — | Trước 11/12 (bố mẹ chọn 06/12) | Kéo lên trước thi HK1 theo thư Xưởng; không có `passed`, không vào Sổ/Ví |
 | **H6** | Xưởng: giao đợt ôn + phiếu kết quả `POST /api/on-tap/phieu` (V5) | E + C | H1 | HK2 | Cần app Xưởng xuất ngân hàng câu và phiếu |
 | **H7** | Nguồn im lặng + đối chiếu cho mọi nguồn | C | H4–H6 | Sau khi có ≥ 2 nguồn ngoài | Chỉ có ý nghĩa khi đã có nguồn ngoài báo về |
 

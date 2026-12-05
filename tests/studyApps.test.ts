@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  STUDY_APP_CSP,
-  STUDY_APP_HEADERS,
+  appOrigin,
+  studyAppCsp,
+  studyAppHeaders,
   isStudyAppPathOf,
   isValidStudyAppSlug,
   looksLikeHtmlPage,
@@ -69,15 +70,36 @@ describe("paths", () => {
 });
 
 describe("headers", () => {
-  it("gives the app no network and no framing", () => {
-    expect(STUDY_APP_CSP).toContain("connect-src 'none'");
-    expect(STUDY_APP_CSP).toContain("default-src 'none'");
-    expect(STUDY_APP_CSP).toContain("frame-ancestors 'none'");
-    expect(STUDY_APP_CSP).toContain("form-action 'none'");
-    expect(STUDY_APP_CSP).not.toMatch(/https?:/);
-    expect(STUDY_APP_CSP).not.toContain("unsafe-eval");
-    expect(STUDY_APP_HEADERS["Cache-Control"]).toContain("no-store");
-    expect(STUDY_APP_HEADERS["X-Robots-Tag"]).toContain("noindex");
+  const LAUNCHER = "https://launcher.example.com";
+  it("gives the app no network and no framing when the Launcher address is unknown", () => {
+    const csp = studyAppCsp(undefined);
+    expect(csp).toContain("connect-src 'none'");
+    expect(csp).not.toMatch(/https?:/);
+    expect(studyAppCsp("not a url")).toContain("connect-src 'none'");
+    expect(studyAppCsp("javascript:alert(1)")).toContain("connect-src 'none'");
+  });
+  it("lets the app fetch only its progress path (H6a), never the whole origin", () => {
+    const csp = studyAppCsp(`${LAUNCHER}/some/path/`);
+    expect(csp).toContain(`connect-src ${LAUNCHER}/api/on-tap/tien-do/;`);
+    expect(csp.match(/https?:\/\/[^\s;]+/g)).toEqual([`${LAUNCHER}/api/on-tap/tien-do/`]);
+    expect(csp).not.toContain("'self'");
+  });
+  it("keeps every other rule strict", () => {
+    const csp = studyAppCsp(LAUNCHER);
+    expect(csp).toContain("default-src 'none'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("form-action 'none'");
+    expect(csp).toContain("img-src data: blob:");
+    expect(csp).not.toContain("unsafe-eval");
+    const headers = studyAppHeaders(LAUNCHER);
+    expect(headers["Content-Security-Policy"]).toBe(csp);
+    expect(headers["Cache-Control"]).toContain("no-store");
+    expect(headers["X-Robots-Tag"]).toContain("noindex");
+  });
+  it("reads the origin of the Launcher address", () => {
+    expect(appOrigin("https://x.vercel.app/a?b")).toBe("https://x.vercel.app");
+    expect(appOrigin("http://localhost:3100")).toBe("http://localhost:3100");
+    expect(appOrigin("")).toBe("");
   });
 });
 

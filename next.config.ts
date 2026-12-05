@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import { tutorOrigin, tutorRewrites } from "./lib/tutor/entry";
-import { STUDY_APP_HEADERS } from "./lib/studyApps";
+import { studyAppHeaders } from "./lib/studyApps";
 
 // Our own Supabase (R6a review): the CSP of the page loaded first stays for pages opened from it
 // without a reload, so leaving Góc bình yên for Hôm nay must still allow photo uploads there.
@@ -71,10 +71,11 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Ôn tập (SQL 0029): a review app page gets NO network and is never framed (lib/studyApps.ts).
-        // The route sets the same headers; this rule comes last so the app-wide CSP cannot win.
+        // Ôn tập (SQL 0029, H6a): a review app page may only fetch its progress path and is never
+        // framed (lib/studyApps.ts). The route sets the same headers from the same variable; this
+        // rule comes last so the app-wide CSP cannot win.
         source: "/on-tap/:slug",
-        headers: Object.entries(STUDY_APP_HEADERS)
+        headers: Object.entries(studyAppHeaders(process.env.NEXT_PUBLIC_APP_URL))
           .filter(([key]) => key !== "Content-Type")
           .map(([key, value]) => ({ key, value })),
       },
