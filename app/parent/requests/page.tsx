@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { pendingOwnNotes, toEntry, toReview, type DbLine, type DbReview } from "@/lib/parent/studyLog";
+import { addDays } from "@/lib/time";
 import { wideDomainOffer } from "@/lib/admin/allowlist";
 import { loadChildren, requireParentPage } from "@/lib/admin/page";
 import { localDate, startOfLocalDay } from "@/lib/time";
@@ -33,6 +36,15 @@ interface Req {
 export default async function RequestsPage() {
   const { db } = await requireParentPage();
   const children = await loadChildren(db);
+  const notesSince = addDays(localDate(new Date()), -14);
+  const { data: noteLines } = await db
+    .from("study_log")
+    .select("id, child_id, source, report_key, work_ref, title, subject, active_minutes, result, passed, provenance, local_date, occurred_at")
+    .eq("source", "self")
+    .gte("local_date", notesSince);
+  const noteIds = (noteLines ?? []).map((l) => l.id as string);
+  const { data: noteReviews } = noteIds.length > 0 ? await db.from("study_log_reviews").select("log_id, decision, created_at").in("log_id", noteIds) : { data: [] };
+  const ownNotes = pendingOwnNotes(((noteLines ?? []) as DbLine[]).map(toEntry), ((noteReviews ?? []) as DbReview[]).map(toReview));
   const since = startOfLocalDay(localDate(new Date())).toISOString();
   const { data } = await db
     .from("unlock_requests")
@@ -67,6 +79,24 @@ export default async function RequestsPage() {
       <ParentHeader title="Con nhờ bố mẹ" current="/parent/requests" />
       <AutoRefresh seconds={30} />
       <main className="mx-auto flex max-w-lg flex-col gap-6 px-4 py-6">
+        {ownNotes.length > 0 && (
+          <section aria-labelledby="own-notes-h" className="flex flex-col gap-2 rounded-2xl bg-white p-4">
+            <h2 id="own-notes-h" className="font-extrabold">Con tự ghi, chờ bố mẹ xác nhận</h2>
+            <ul className="flex flex-col">
+              {ownNotes.map((n) => (
+                <li key={n.id} className="border-t border-ink/10 first:border-t-0">
+                  <Link href={`/parent/study-log?ngay=${n.localDate}#dong-${n.id}`} className="flex min-h-11 items-center justify-between gap-2 py-2">
+                    <span>
+                      <b>{children.find((c) => c.id === n.childId)?.display_name ?? "Con"}</b>: {n.title}
+                      {n.activeMinutes > 0 ? ` · ${n.activeMinutes}′` : ""}
+                    </span>
+                    <span aria-hidden className="text-ink/50">›</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {askRows.length > 0 && (
           <section id="nho-xem" aria-labelledby="ask-h" className="flex flex-col gap-3">
             <h2 id="ask-h" className="text-xs font-extrabold tracking-wider text-ink/70 uppercase">
