@@ -6,6 +6,7 @@ import { admin, byCall, byPsql, env, login } from "./helpers";
 import { makePng } from "./png";
 import { addDays, localDate, weekStart } from "../lib/time";
 import { inEveningWindow } from "../lib/push/window";
+import { worldOptions } from "../lib/world/rules";
 
 // Shared across the ordered tests below.
 let childEmail = "";
@@ -2748,9 +2749,16 @@ test("R4b An chọn thế giới: a new month waits for An's pick (nothing plant
     await expect(k).toHaveURL(/\/today\?tab=tuan$/);
     await expect(k.getByRole("heading", { name: /Tháng mới! Con chọn thế giới cho tháng này/ })).toBeVisible();
     const worlds = k.getByRole("list", { name: "Các thế giới" });
-    // Every world with a pack is on offer in a first month; Núi lửa only from January 2027.
+    // Offered = every world with a pack, minus worlds of months within a year (R4b), Núi lửa only from
+    // January 2027. Earlier tests leave study days of the last week; in the first days of a month
+    // those plant the previous month (in its default world) when the page loads, so the expected
+    // list comes from the rule itself, not a fixed count (failed 01–07/12/2026 with 2 of 3).
     const volcano = today >= "2027-01";
-    await expect(worlds.getByRole("button")).toHaveCount(volcano ? 4 : 3);
+    const planted = (await db.from("world_items").select("local_date, world_key").eq("child_id", childId).lt("local_date", first)).data ?? [];
+    const used = [...new Map(planted.map((r) => [(r.local_date as string).slice(0, 7), r.world_key as string])).entries()].map(([month, worldKey]) => ({ month, worldKey }));
+    const offered = worldOptions(today.slice(0, 7), used);
+    expect(offered).toContain("bien");
+    await expect(worlds.getByRole("button")).toHaveCount(offered.length);
     await expect(worlds.getByRole("button", { name: /Núi lửa và động đất/ })).toHaveCount(volcano ? 1 : 0);
     // Nothing grows before the pick (it is not lost: it grows once An picks).
     expect(await monthRows()).toEqual([]);
