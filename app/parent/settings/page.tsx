@@ -48,6 +48,7 @@ export default async function SettingsPage() {
                 ...(typeof s.night_lock_from === "string" && typeof s.night_lock_to === "string"
                   ? { nightLockFrom: s.night_lock_from.slice(0, 5), nightLockTo: s.night_lock_to.slice(0, 5) }
                   : {}),
+                ...(typeof s.desk_enabled === "boolean" ? { deskEnabled: s.desk_enabled } : {}),
                 ...(typeof s.by_enabled === "boolean"
                   ? { byEnabled: s.by_enabled, byStudyMinutes: s.by_study_minutes }
                   : {}),
