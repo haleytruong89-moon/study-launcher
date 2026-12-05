@@ -436,6 +436,10 @@ test("S2b today: a full day from Part 1 to free time, with the server enforcing 
   const childId = kid?.id ?? "";
   const familyId = kid?.family_id ?? "";
   const today = localDate(new Date());
+  // No night lock (from = to) during this test: CI also runs between 00:00 and 07:00 VN, when the
+  // default night lock (0028) would hide the break and free time. Restored at the end.
+  const { data: nightBefore } = await db.from("family_settings").select("night_lock_from, night_lock_to").eq("family_id", familyId).single();
+  await db.from("family_settings").update({ night_lock_from: "00:00", night_lock_to: "00:00" }).eq("family_id", familyId);
   const all = [1, 2, 3, 4, 5, 6, 7];
   await db.from("task_templates").insert([
     { family_id: familyId, child_id: childId, part: "extra", title: "Luyện đề e2e", subject: "Toán", weekdays: all, min_minutes: 20 },
@@ -642,6 +646,7 @@ test("S2b today: a full day from Part 1 to free time, with the server enforcing 
   const { data: proofRun } = await db.from("task_runs").select("proof_paths").eq("source", "homework").not("done_at", "is", null).single();
   expect(proofRun?.proof_paths[0]).toMatch(new RegExp(`^${familyId}/${childId}/${today}/[0-9a-f-]{36}\\.jpg$`));
   expect(skillId).toBeTruthy();
+  if (nightBefore) await db.from("family_settings").update(nightBefore).eq("family_id", familyId);
 });
 
 test("S2b today: the child cannot change the day directly, and parents have no /today", async ({ page }) => {
