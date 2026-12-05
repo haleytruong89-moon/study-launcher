@@ -13,3 +13,11 @@ describe("Thêm → Việc của con (L-2)", () => {
     expect(all.some((l) => l.external)).toBe(false);
   });
 });
+
+describe("Thêm → Việc của con → Nhật ký học (H2c)", () => {
+  it("sits right under Tổng kết tuần", () => {
+    const links = moreGroups(false).find((g) => g.title === "Việc của con")!.links;
+    const i = links.findIndex((l) => l.href === "/parent/week");
+    expect(links[i + 1]).toMatchObject({ href: "/parent/study-log", label: "Nhật ký học" });
+  });
+});

@@ -1895,7 +1895,8 @@ test("S3d trust: suggestion -> 'Để sau'; parent switches to Tin tưởng and 
 
   // Nhật ký (Thêm › Nhật ký): Vietnamese sentences, filters, never raw data.
   await page.goto("/parent/more");
-  await page.getByRole("link", { name: /^Nhật ký/ }).click();
+  // "Nhật ký học" (H2c) sits in the same menu: pick the family log by its description.
+  await page.getByRole("link", { name: /^Nhật ký Ai đã làm gì/ }).click();
   await expect(page).toHaveURL(/\/parent\/log$/);
   await expect(page.getByText(`Chuyển ${name} sang chế độ Tin tưởng`, { exact: true })).toBeVisible();
   const body = (await page.locator("main").innerText()).toLowerCase();
