@@ -47,6 +47,10 @@ select test_helpers.expect_error('ale rt: review of another child''s attempt ref
 insert into ale.attempt_reviews (family_id, student_id, attempt_id, kind, revision, reviewer_id, scores, total) values
   ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'a2000000-0000-0000-0000-000000000001', 'parent', 1,
    '00000000-0000-0000-0000-0000000000a1', '{"R1": 70}', 70);
+insert into ale.attempt_reviews (family_id, student_id, attempt_id, kind, revision, reviewer_id, scores, total) values
+  ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'a2000000-0000-0000-0000-000000000001', 'auto', 1, null, '{"R1": 100}', 100);
+select test_helpers.expect_error('ale rt: a self or parent check needs a reviewer',
+  $s$insert into ale.attempt_reviews (family_id, student_id, attempt_id, kind, revision, reviewer_id, scores, total) values ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'a2000000-0000-0000-0000-000000000001', 'parent', 2, null, '{"R1": 50}', 50)$s$, '23');
 select test_helpers.expect_error('ale rt: a check cannot be edited (new revision instead)',
   $s$update ale.attempt_reviews set total = 0 where kind = 'parent'$s$, '23');
 
@@ -58,7 +62,7 @@ select test_helpers.expect_error('ale rt: an ended enrollment cannot be reopened
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c1', false);
 select test_helpers.expect_count('ale rt: child1 sees own attempt', (select count(*) from ale.attempts), 1);
-select test_helpers.expect_count('ale rt: child1 sees own checks', (select count(*) from ale.attempt_reviews), 2);
+select test_helpers.expect_count('ale rt: child1 sees own checks', (select count(*) from ale.attempt_reviews), 3);
 select test_helpers.expect_count('ale rt: child1 sees own grant only', (select count(*) from ale.memberships), 1);
 select test_helpers.expect_count('ale rt: child1 sees no review decisions', (select count(*) from ale.review_decisions), 0);
 select test_helpers.expect_error('ale rt: child cannot write an attempt',

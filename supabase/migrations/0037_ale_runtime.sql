@@ -88,20 +88,22 @@ create table if not exists ale.attempts (
 create index if not exists attempts_student_idx on ale.attempts (family_id, student_id, submitted_at desc);
 create index if not exists attempts_version_idx on ale.attempts (family_id, version_id);
 
--- 4. Checks of an attempt: the child's self-check and the parent's confirmation, per criterion ----------
+-- 4. Checks of an attempt, per criterion: 'auto' (the server marks a choice item against the key),
+--    'self' (the child compares with the solution), 'parent' (the parent confirms) ----------------------
 create table if not exists ale.attempt_reviews (
   id          uuid primary key default gen_random_uuid(),
   family_id   uuid not null,
   student_id  uuid not null,
   attempt_id  uuid not null,
-  kind        text not null check (kind in ('self', 'parent')),
+  kind        text not null check (kind in ('auto', 'self', 'parent')),
   revision    integer not null check (revision >= 1),
-  reviewer_id uuid not null references public.profiles (id),
+  reviewer_id uuid references public.profiles (id),  -- null only for 'auto' (server-marked choice item)
   scores      jsonb not null,               -- {"R1": 20, "R2": null, ...}; null = not observed
   total       numeric not null check (total >= 0),
   note        text check (note is null or char_length(note) <= 1000),
   created_at  timestamptz not null default now(),
   constraint attempt_reviews_revision unique (attempt_id, kind, revision),
+  constraint attempt_reviews_reviewer check ((kind = 'auto') = (reviewer_id is null)),
   constraint attempt_reviews_attempt_fk foreign key (attempt_id, family_id, student_id) references ale.attempts (id, family_id, student_id)
 );
 create index if not exists attempt_reviews_attempt_idx on ale.attempt_reviews (attempt_id, kind, revision desc);
