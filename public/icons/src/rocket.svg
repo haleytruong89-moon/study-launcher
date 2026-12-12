@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Study Launcher app icon "Tên lửa" (picked by both kids, 12/12/2026): a rocket lifting off an open book.
+       Full-bleed square; iOS / Android round the corners themselves. -->
+  <rect width="100" height="100" fill="#2B5D4F"/>
+  <circle cx="22" cy="22" r="1.8" fill="#F4F5F0"/>
+  <circle cx="80" cy="18" r="1.4" fill="#F4F5F0"/>
+  <circle cx="84" cy="44" r="1.8" fill="#F2A541"/>
+  <circle cx="16" cy="48" r="1.4" fill="#F2A541"/>
+  <path d="M45 57 Q50 74 55 57 Z" fill="#F2A541"/>
+  <path d="M42 46 L33 60 L43 56 Z" fill="#F2A541"/>
+  <path d="M58 46 L67 60 L57 56 Z" fill="#F2A541"/>
+  <path d="M50 12 C61 23 63 40 58 57 L42 57 C37 40 39 23 50 12 Z" fill="#F4F5F0"/>
+  <circle cx="50" cy="34" r="5.5" fill="#2B5D4F" stroke="#F2A541" stroke-width="2.5"/>
+  <path d="M14 74 Q32 66 50 73 Q68 66 86 74 L86 84 Q68 76 50 83 Q32 76 14 84 Z" fill="#F4F5F0"/>
+  <path d="M50 73 L50 83" stroke="#2B5D4F" stroke-width="2"/>
+</svg>
