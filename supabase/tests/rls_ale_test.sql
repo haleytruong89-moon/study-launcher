@@ -154,8 +154,10 @@ reset role;
 select test_helpers.expect_count('ale: every ale table has RLS on',
   (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'ale' and c.relkind = 'r' and not c.relrowsecurity), 0);
-select test_helpers.expect_count('ale: no grant to browser roles',
+select test_helpers.expect_count('ale: no grant to browser roles on the catalog',
   (select count(*) from information_schema.role_table_grants
-    where table_schema = 'ale' and grantee in ('anon', 'authenticated', 'PUBLIC')), 0);
+    where table_schema = 'ale' and grantee in ('anon', 'authenticated', 'PUBLIC')
+      and table_name in ('import_batches', 'subject_packs', 'programs', 'skills', 'skill_prerequisites', 'question_versions',
+                         'question_private', 'question_skills', 'rubric_criteria', 'assessment_forms', 'form_items', 'catalog_objects')), 0);
 
 do $$ begin raise notice 'ALE OK'; end $$;

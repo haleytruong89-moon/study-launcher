@@ -52,5 +52,15 @@ fi
 grep -E "NOTICE:  ok|ALE OK" "$out3" | sed 's/^.*NOTICE:  //'
 grep -q "ALE OK" "$out3" || { echo "ALE test did not finish" >&2; exit 1; }
 
+echo "== ALE runtime test (0037)"
+out4="$(mktemp)"
+if ! PGOPTIONS="-c client_min_messages=notice" "${PSQL[@]}" -d "${DB}" -f supabase/tests/rls_ale_runtime_test.sql >"$out4" 2>&1; then
+  cat "$out4"
+  echo "ALE runtime test FAILED" >&2
+  exit 1
+fi
+grep -E "NOTICE:  ok|ALE RUNTIME OK" "$out4" | sed 's/^.*NOTICE:  //'
+grep -q "ALE RUNTIME OK" "$out4" || { echo "ALE runtime test did not finish" >&2; exit 1; }
+
 echo "== ALE importer test (synthetic mini pack)"
 bash scripts/ale-import/test-import.sh
