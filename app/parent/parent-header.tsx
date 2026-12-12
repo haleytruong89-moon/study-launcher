@@ -24,6 +24,7 @@ const PAGES = {
   "/parent/templates": "more",
   "/parent/slots": "more",
   "/parent/on-tap": "more",
+  "/parent/hoc": "more",
   "/parent/allowlist": "more",
   "/parent/devices": "more",
   "/parent/settings": "more",

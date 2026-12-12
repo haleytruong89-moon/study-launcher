@@ -198,8 +198,8 @@ export function pickNext(candidates: Candidate[], lastAnswered: Map<string, stri
     return ka[0] - kb[0] || ka[1] - kb[1] || ka[2].localeCompare(kb[2]);
   };
   const fresh = candidates.filter((c) => !lastAnswered.has(c.version_id)).sort(cmp);
-  if (fresh.length > 0) return fresh[0];
-  return [...candidates].sort((a, b) => (lastAnswered.get(a.version_id) ?? "").localeCompare(lastAnswered.get(b.version_id) ?? "") || cmp(a, b))[0];
+  if (fresh.length > 0) return fresh[0] ?? null;
+  return [...candidates].sort((a, b) => (lastAnswered.get(a.version_id) ?? "").localeCompare(lastAnswered.get(b.version_id) ?? "") || cmp(a, b))[0] ?? null;
 }
 
 /**
@@ -213,8 +213,9 @@ export function correctOptionId(priv: Record<string, unknown>, options: StudentO
   const a = priv.answer_option;
   if (typeof a === "string" && ids.has(a)) return a;
   const i = priv.correct_option_index;
-  if (typeof i === "number" && Number.isInteger(i) && i >= 0 && i < options.length) return options[i].id;
+  if (typeof i === "number" && Number.isInteger(i) && i >= 0 && i < options.length) return options[i]?.id ?? null;
   const m = typeof priv.answer === "string" ? /^\s*([A-Z])[.)]/.exec(priv.answer) : null;
-  if (m && ids.has(m[1])) return m[1];
+  const letter = m?.[1];
+  if (letter && ids.has(letter)) return letter;
   return null;
 }
