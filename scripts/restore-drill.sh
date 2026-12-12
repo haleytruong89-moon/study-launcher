@@ -100,6 +100,7 @@ echo "== restore auth.dump"
 pg_restore --no-owner --no-privileges --data-only --exit-on-error -d "$DB" "$work/auth.dump" 2>"$work/auth.err" \
   || fail "auth.dump did not restore" "$work/auth.err"
 
+# public.dump holds the app schemas public + tutor (+ ale) from 12/12/2026 on (backup.yml).
 echo "== restore public.dump"
 # A dump of the public schema may create the schema itself; start from none in that case.
 if pg_restore -l "$work/public.dump" | grep -qE '^[0-9]+; [0-9]+ [0-9]+ SCHEMA - public '; then
@@ -113,7 +114,7 @@ count_sql="$("${PSQL[@]}" -At -d "$DB" -c "
   select string_agg(format('select %L, count(*) from %I.%I', n.nspname || '.' || c.relname, n.nspname, c.relname),
                     ' union all ' order by n.nspname desc, c.relname)
   from pg_class c join pg_namespace n on n.oid = c.relnamespace
-  where c.relkind in ('r', 'p') and n.nspname in ('public', 'auth')")"
+  where c.relkind in ('r', 'p') and n.nspname in ('public', 'auth', 'tutor', 'ale')")"
 counts="$("${PSQL[@]}" -At -F ' ' -d "$DB" -c "$count_sql")"
 printf '%-36s %s\n' "table" "rows"
 while read -r t n; do printf '%-36s %s\n' "$t" "$n"; done <<<"$counts"
