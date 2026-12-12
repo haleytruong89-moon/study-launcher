@@ -61,7 +61,14 @@ export default async function StudyAppsPage() {
                       </span>
                     </span>
                   </div>
-                  <StudyAppActions id={a.id} slug={a.slug} active={a.active} url={studyAppUrl(appUrl, a.slug)} />
+                  <StudyAppActions
+                    id={a.id}
+                    slug={a.slug}
+                    active={a.active}
+                    url={studyAppUrl(appUrl, a.slug)}
+                    childId={a.child_id}
+                    kids={kids}
+                  />
                 </li>
               ))}
             </ul>
