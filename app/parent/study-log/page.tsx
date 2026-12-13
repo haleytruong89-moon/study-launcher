@@ -32,7 +32,7 @@ export default async function StudyLogPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <ParentHeader title="Nhật ký học" current="/parent/study-log" />
-      <main className="mx-auto flex max-w-lg flex-col gap-6 px-4 py-6">
+      <main className="mx-auto flex max-w-lg lg:max-w-3xl lg:px-8 flex-col gap-6 px-4 py-6">
         <nav aria-label="Chọn ngày" className="flex items-center justify-between gap-2">
           <Link href={`/parent/study-log?ngay=${addDays(date, -1)}`} className="inline-flex min-h-11 items-center rounded-xl bg-white px-3 font-bold">
             ‹ Ngày trước

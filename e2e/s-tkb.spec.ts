@@ -32,8 +32,9 @@ test("Thời khóa biểu: paste → Giao bài suggests the due date → the chi
   const { data: kid } = await db.from("profiles").select("id, display_name").eq("role", "child").single();
   try {
     await login(page, env.parentEmail, env.parentPassword);
-    await page.goto("/parent/more");
-    await page.getByRole("link", { name: /Thời khóa biểu/ }).click();
+    // Parent UI audit 13/12/2026: the timetable is "Lịch học" in the desktop side menu ("Lịch" tab on a phone).
+    await page.goto("/parent");
+    await page.getByRole("navigation", { name: "Menu phụ huynh" }).getByRole("link", { name: "Lịch học" }).click();
     await page.waitForURL(/\/parent\/timetable/);
     const box = page.getByRole("region", { name: `Thời khóa biểu của ${kid?.display_name}` });
     await box.getByLabel("Thời khóa biểu (dán nhanh)").fill(TEXT);

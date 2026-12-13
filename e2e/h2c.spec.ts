@@ -36,7 +36,7 @@ test("H2c Nhật ký học: summary and labels per child; Xác nhận turns Tự
     await expect(notes).toContainText("H2c Học thêm ở trung tâm: Toán · 90′");
 
     await page.goto("/parent/more");
-    await page.getByRole("link", { name: /Nhật ký học/ }).click();
+    await page.getByRole("main").getByRole("link", { name: /Nhật ký học/ }).click();
     await expect(page).toHaveURL(/\/parent\/study-log$/);
     const section = page.getByRole("region", { name: kid?.display_name as string });
     await expect(section).toContainText("H2c Unit 5 · Reading");

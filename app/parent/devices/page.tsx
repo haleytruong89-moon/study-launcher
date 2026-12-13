@@ -61,7 +61,7 @@ export default async function DevicesPage() {
   return (
     <>
       <ParentHeader title="Thiết bị của con" current="/parent/devices" />
-      <main className="mx-auto flex max-w-lg flex-col gap-6 px-4 py-6">
+      <main className="mx-auto flex max-w-lg lg:max-w-3xl lg:px-8 flex-col gap-6 px-4 py-6">
         <section aria-labelledby="how" className="flex flex-col gap-2 rounded-2xl border border-ink/10 bg-white p-4 text-sm">
           <h2 id="how" className="text-base font-bold">
             Cài lên laptop của con (làm 1 lần mỗi máy)

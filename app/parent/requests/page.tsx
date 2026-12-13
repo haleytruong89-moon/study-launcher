@@ -78,7 +78,7 @@ export default async function RequestsPage() {
     <>
       <ParentHeader title="Con nhờ bố mẹ" current="/parent/requests" />
       <AutoRefresh seconds={30} />
-      <main className="mx-auto flex max-w-lg flex-col gap-6 px-4 py-6">
+      <main className="mx-auto flex max-w-lg lg:max-w-3xl lg:px-8 flex-col gap-6 px-4 py-6">
         {ownNotes.length > 0 && (
           <section aria-labelledby="own-notes-h" className="flex flex-col gap-2 rounded-2xl bg-white p-4">
             <h2 id="own-notes-h" className="font-extrabold">Con tự ghi, chờ bố mẹ xác nhận</h2>

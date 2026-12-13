@@ -57,7 +57,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <ParentHeader title="Lịch việc mỗi tuần" current="/parent/templates" />
-      <main className="mx-auto flex max-w-lg flex-col gap-6 px-4 py-6">
+      <main className="mx-auto flex max-w-lg lg:max-w-3xl lg:px-8 flex-col gap-6 px-4 py-6">
         <p className="text-sm text-ink/70">
           Bài bổ sung (bắt buộc) và kỹ năng lặp lại theo thứ trong tuần. Bài trên lớp thì giao ở tab “Giao bài”.
         </p>

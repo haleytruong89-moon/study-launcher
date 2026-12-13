@@ -40,7 +40,7 @@ export default async function AllowlistPage() {
   return (
     <>
       <ParentHeader title="Trang học được mở" current="/parent/allowlist" />
-      <main className="mx-auto flex max-w-lg flex-col gap-6 px-4 py-6">
+      <main className="mx-auto flex max-w-lg lg:max-w-3xl lg:px-8 flex-col gap-6 px-4 py-6">
         <p className="text-sm text-ink/70">
           Khi máy đang giờ học, con chỉ mở được các trang dưới đây (và các app ở “App môn học”). Google Search và YouTube không thêm vĩnh viễn được — chỉ mở 15 phút hoặc đến hết hôm nay.
         </p>

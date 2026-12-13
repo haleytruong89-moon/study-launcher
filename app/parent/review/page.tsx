@@ -54,7 +54,7 @@ export default async function ChildDayPage({ searchParams }: { searchParams: Pro
   if (!child) {
     return (
       <>
-        <main className="mx-auto max-w-lg px-4 py-6 text-sm text-ink/70">Chưa có tài khoản con nào.</main>
+        <main className="mx-auto max-w-lg lg:max-w-3xl lg:px-8 px-4 py-6 text-sm text-ink/70">Chưa có tài khoản con nào.</main>
         <ParentTabs current="/parent/review" />
       </>
     );
@@ -118,7 +118,7 @@ export default async function ChildDayPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <header className="text-white" style={{ background: color }}>
-        <div className="mx-auto flex max-w-lg flex-col gap-3 px-4 pt-2 pb-4">
+        <div className="mx-auto flex max-w-lg lg:max-w-3xl lg:px-8 flex-col gap-3 px-4 pt-2 pb-4">
           <Link href="/parent" className="-ml-1 inline-flex min-h-11 items-center self-start px-1 font-bold">
             ‹ Hôm nay
           </Link>
@@ -165,7 +165,7 @@ export default async function ChildDayPage({ searchParams }: { searchParams: Pro
         </div>
       </header>
 
-      <main aria-label={`Ngày của ${child.display_name}`} className="mx-auto flex max-w-lg flex-col gap-5 px-4 py-4">
+      <main aria-label={`Ngày của ${child.display_name}`} className="mx-auto flex max-w-lg lg:max-w-3xl lg:px-8 flex-col gap-5 px-4 py-4">
         <p className="text-sm text-ink/70">“Chưa đạt” chỉ để ghi nhận và nói chuyện lại với con, không lấy lại giờ tự do.</p>
 
         <section aria-labelledby="dv-wait" className="flex flex-col gap-2">
@@ -213,8 +213,8 @@ export default async function ChildDayPage({ searchParams }: { searchParams: Pro
       </main>
 
       {day === today && state && o && (
-        <div className="fixed inset-x-0 bottom-16 z-10 border-t border-ink/10 bg-bg/95 px-4 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
-          <div className="mx-auto grid max-w-lg">
+        <div className="fixed inset-x-0 bottom-16 z-10 lg:bottom-0 lg:left-60 border-t border-ink/10 bg-bg/95 px-4 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+          <div className="mx-auto grid max-w-lg lg:max-w-3xl lg:px-8">
             <OverrideSheet
               childId={child.id}
               name={child.display_name}
