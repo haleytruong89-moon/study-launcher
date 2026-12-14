@@ -58,6 +58,12 @@ test("Giao cho con: a Xưởng app for a date range becomes a dated bài bổ su
     const until = addDays(today, 2);
     await form.getByLabel("Đến hết ngày").fill(until);
     await form.getByLabel("Tối thiểu mỗi ngày (phút)").fill("15");
+    // CI serves the app at http://localhost:3100, and a task link must have a real domain (the
+    // schema refuses "localhost"; production has one). Swap the host in the request only.
+    await page.route("**/api/admin/templates", async (route) => {
+      const body = route.request().postData() ?? "";
+      await route.continue({ postData: body.replace(/https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/g, "https://launcher.example") });
+    });
     await form.getByRole("button", { name: "Giao bài" }).click();
     // Saved in the database, or the form's own error (shown in the failure message).
     await expect
