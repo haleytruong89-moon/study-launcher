@@ -22,8 +22,11 @@ jobs:
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
-            echo "::warning::SUPABASE_DB_URL and/or BACKUP_PASSPHRASE secret is not set yet; skipping backup."
+            # Fail (red) instead of a green "skipped" run: a green run without a backup hid for weeks
+            # that no backup existed (found 12/12/2026, ALE-DEV-02). Nothing unencrypted is ever uploaded.
+            echo "::error::SUPABASE_DB_URL and/or BACKUP_PASSPHRASE secret is not set: NO backup was made. See docs/SETUP.md step A9."
             echo "run=false" >> "$GITHUB_OUTPUT"
+            exit 1
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
@@ -49,7 +52,11 @@ jobs:
           # App data (public schema) and the login accounts (auth.users / auth.identities) so a restore keeps the same user ids.
           # Góc bình yên (BINH_YEN.md D6): the by_* tables keep their structure but NOT their rows,
           # so a 30-day backup never holds what a child deleted or anything from their corner.
-          pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges --schema=public --exclude-table-data='public.by_*' --format=custom --file work/public.dump
+          # The app schemas go in ONE dump because they depend on each other (public.learning_cards reads
+          # tutor views since 0021): public alone cannot be restored. tutor = gia sư AI (0017+); ale = learning
+          # engine (once its migration exists; a --schema pattern that matches nothing is skipped).
+          pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges --schema=public --schema=tutor --schema=ale \
+            --exclude-table-data='public.by_*' --format=custom --file work/public.dump
           pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges --data-only --format=custom \
             --table=auth.users --table=auth.identities --file work/auth.dump
           tar -C work -cf "work/study-launcher-${stamp}.tar" public.dump auth.dump
