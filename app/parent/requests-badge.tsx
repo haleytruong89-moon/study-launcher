@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-/** Red count of pending "Xin mở trang", refreshed every 30 s while the page is visible. */
+/** Red count of what the children wait for ("Duyệt"), refreshed every 30 s while the page is visible. */
 export function RequestsBadge({ initial }: { initial: number }) {
   const [n, setN] = useState(initial);
   useEffect(() => {
@@ -20,7 +20,7 @@ export function RequestsBadge({ initial }: { initial: number }) {
   }, []);
   if (n <= 0) return null;
   return (
-    <span aria-label={`${n} yêu cầu đang chờ`} className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-[#B42318] px-1.5 text-xs font-bold text-white">
+    <span aria-label={`${n} việc đang chờ`} className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-[#B42318] px-1.5 text-xs font-bold text-white">
       {n}
     </span>
   );

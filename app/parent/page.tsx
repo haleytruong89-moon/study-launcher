@@ -80,7 +80,6 @@ export default async function ParentHome() {
   const special = { today, maxDate: range.to, templateRows, specialRows, trustRules, decisions };
   const awaiting = kids.reduce((n, k) => n + (k.overview?.awaiting ?? 0), 0);
   const overdue = kids.reduce((n, k) => n + (k.overview?.overdue.length ?? 0), 0);
-  const firstAwaiting = kids.find((k) => (k.overview?.awaiting ?? 0) > 0)?.child.id;
   const askers = kids.filter((k) => (k.overview?.asked ?? 0) > 0);
   const todo = [
     askers.length
@@ -91,7 +90,7 @@ export default async function ParentHome() {
         }
       : null,
     pending ? { href: "/parent/requests", text: `Con xin mở ${pending} trang`, badge: `${pending} mới` } : null,
-    awaiting ? { href: `/parent/review?con=${firstAwaiting}`, text: `${awaiting} bài có ảnh chờ xem`, badge: null } : null,
+    awaiting ? { href: "/parent/requests#anh-cho-xem", text: `${awaiting} bài có ảnh chờ xem`, badge: null } : null,
     overdue ? { href: "/parent/homework", text: `${overdue} bài quá hạn chưa làm`, badge: null } : null,
   ].filter((t) => t !== null);
 
