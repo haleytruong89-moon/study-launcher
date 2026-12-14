@@ -32,6 +32,16 @@ fi
 grep -E "NOTICE:  ok|RLS OK" "$out" | sed 's/^.*NOTICE:  //'
 grep -q "RLS OK" "$out" || { echo "RLS test did not finish" >&2; exit 1; }
 
+echo "== RLS test: lịch Hôm nay (0038)"
+outp="$(mktemp)"
+if ! PGOPTIONS="-c client_min_messages=notice" "${PSQL[@]}" -d "${DB}" -f supabase/tests/rls_plan_test.sql >"$outp" 2>&1; then
+  cat "$outp"
+  echo "plan RLS test FAILED" >&2
+  exit 1
+fi
+grep -E "NOTICE:  ok|PLAN RLS OK" "$outp" | sed 's/^.*NOTICE:  //'
+grep -q "PLAN RLS OK" "$outp" || { echo "plan RLS test did not finish" >&2; exit 1; }
+
 echo "== RLS test: schema tutor (gia-su-ai)"
 out2="$(mktemp)"
 if ! PGOPTIONS="-c client_min_messages=notice" "${PSQL[@]}" -d "${DB}" -f supabase/tests/rls_tutor_test.sql >"$out2" 2>&1; then

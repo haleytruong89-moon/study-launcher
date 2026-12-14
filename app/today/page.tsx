@@ -10,6 +10,7 @@ import { DEFAULT_TAB, isChildTab } from "@/lib/childTabs";
 import { tutorEnabled, tutorOrigin } from "@/lib/tutor/entry";
 import { ExtensionCheck } from "./extension-check";
 import { TodayScreen } from "./today-screen";
+import { PlanBlock } from "../_lich/plan-block";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         initialTab={isChildTab(tab) ? tab : DEFAULT_TAB}
         byEnabled={byEnabled}
         tutor={tutorEnabled(tutorOrigin(process.env.TUTOR_APP_ORIGIN), ctx.grade)}
+        planCard={<PlanBlock familyId={ctx.familyId} childId={ctx.childId} />}
       />
     </>
   );

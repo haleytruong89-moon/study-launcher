@@ -58,6 +58,7 @@ export function TodayScreen({
   initialTab,
   byEnabled,
   tutor = false,
+  planCard = null,
 }: {
   child: Child;
   initial: TodayView | null;
@@ -65,6 +66,8 @@ export function TodayScreen({
   byEnabled: boolean;
   /** Gia sư AI Toán is reachable for this child (lib/tutor/entry.ts): the two doors in Góc học tập. */
   tutor?: boolean;
+  /** Lịch "Hôm nay của cả nhà" (14/12/2026): the child's own column, rendered by the server. Display only. */
+  planCard?: React.ReactNode;
 }) {
   const [view, setView] = useState<TodayView | null>(initial);
   // R2: the 5 tabs (use-child-tabs.ts).
@@ -406,6 +409,7 @@ export function TodayScreen({
 
         {tab === "hom-nay" && (
           <>
+            {planCard}
             {view.weekly && (
               <WeeklyReviewCard
                 key={view.weekly.stats.weekStart}

@@ -23,6 +23,7 @@ const GROUPS: { title: string; links: MoreLink[] }[] = [
       { href: "/parent/week", label: "Tổng kết tuần", sub: "Tuần qua của các con, gợi ý kèm con cuối tuần (tối Thứ Sáu)" },
       { href: "/parent/study-log", label: "Nhật ký học", sub: "Con học gì, bao lâu, ai xác nhận; xác nhận việc con tự ghi" },
       { href: "/parent/on-tap", label: "App ôn tập", sub: "App ôn tập của Xưởng: tải lên, bật/tắt, chép link giao bài" },
+      { href: "/parent/lich", label: "Lịch hôm nay", sub: "Tải lịch Xưởng gửi: ca tối của hai con, đích cần đạt" },
     ],
   },
   {

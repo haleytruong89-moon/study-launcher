@@ -17,6 +17,7 @@ import { RefreshEvery } from "./refresh-every";
 import { SpecialDaySheet, type SpecialDayRow } from "./special-day-sheet";
 import { TaskGroup } from "./task-rows";
 import { TrustCard } from "./trust-card";
+import { PlanBlock } from "../_lich/plan-block";
 
 export const dynamic = "force-dynamic";
 
@@ -140,10 +141,14 @@ export default async function ParentHome() {
           )}
         </div>
 
-        <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1 lg:gap-5 xl:grid xl:grid-cols-2 xl:items-start">
-          {kids.map((k) => (
-            <ChildCard key={k.child.id} kid={k} special={special} learning={learningLine(k.child.id)} prepLine={prepLines.get(k.child.id) ?? null} nowMs={now.getTime()} />
-          ))}
+        <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1 lg:gap-5">
+          {/* Lịch "Hôm nay của cả nhà" (P1, 14/12/2026): display only. */}
+          <PlanBlock familyId={me.profile.family_id} childId={null} />
+          <div className="flex flex-col gap-4 lg:gap-5 xl:grid xl:grid-cols-2 xl:items-start">
+            {kids.map((k) => (
+              <ChildCard key={k.child.id} kid={k} special={special} learning={learningLine(k.child.id)} prepLine={prepLines.get(k.child.id) ?? null} nowMs={now.getTime()} />
+            ))}
+          </div>
         </div>
       </main>
     </>
