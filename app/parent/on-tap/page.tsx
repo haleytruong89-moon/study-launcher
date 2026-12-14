@@ -27,7 +27,7 @@ export default async function StudyAppsPage() {
   return (
     <>
       <ParentHeader title="App ôn tập" current="/parent/on-tap" />
-      <main className="mx-auto flex max-w-lg flex-col gap-8 px-4 py-6">
+      <main className="mx-auto flex max-w-lg lg:max-w-3xl lg:px-8 flex-col gap-8 px-4 py-6">
         <div className="flex flex-col gap-2 text-sm text-ink/70">
           <p>
             Tải lên app ôn tập (tệp .html làm ở Xưởng ôn tập). Con mở app ngay trên Launcher, ở cả iPad lẫn laptop đang khóa, không cần

@@ -1125,7 +1125,8 @@ test("S3d: the child asks to open a blocked site; the parent opens it for 15 min
 
   await login(page, env.parentEmail, env.parentPassword);
   await page.goto("/parent/requests");
-  await expect(page.getByLabel("1 yêu cầu đang chờ")).toBeVisible();
+  // The badge is on both the phone tab bar (hidden at this width) and the desktop side menu.
+  await expect(page.getByRole("navigation", { name: "Menu phụ huynh" }).getByLabel("1 yêu cầu đang chờ")).toBeVisible();
   const card = page.getByRole("region", { name: "Yêu cầu notebooklm.google.com" });
   await expect(card).toContainText("học với gia sư");
   await card.getByRole("button", { name: "Mở 15 phút" }).click();
@@ -1898,10 +1899,9 @@ test("S3d trust: suggestion -> 'Để sau'; parent switches to Tin tưởng and 
     ["trust.set", "lock"],
   ]);
 
-  // Nhật ký (Thêm › Nhật ký): Vietnamese sentences, filters, never raw data.
+  // Lịch sử thao tác (Thêm › Lịch sử thao tác, was "Nhật ký"): Vietnamese sentences, filters, never raw data.
   await page.goto("/parent/more");
-  // "Nhật ký học" (H2c) sits in the same menu: pick the family log by its description.
-  await page.getByRole("link", { name: /^Nhật ký Ai đã làm gì/ }).click();
+  await page.getByRole("main").getByRole("link", { name: /^Lịch sử thao tác Ai đã làm gì/ }).click();
   await expect(page).toHaveURL(/\/parent\/log$/);
   await expect(page.getByText(`Chuyển ${name} sang chế độ Tin tưởng`, { exact: true })).toBeVisible();
   const body = (await page.locator("main").innerText()).toLowerCase();
@@ -2423,7 +2423,7 @@ test("Góp ý: the child sends from the Góp ý tab (told parents read it); limi
   expect((await asParent.from("app_feedback").update({ body: "đổi" }).eq("child_id", childId)).error).not.toBeNull();
   expect((await asParent.from("app_feedback").insert({ family_id: familyId, child_id: childId, kind: "like", body: "x" })).error).not.toBeNull();
   await page.goto("/parent/more");
-  const row = page.getByRole("link", { name: /Góp ý của con/ });
+  const row = page.getByRole("main").getByRole("link", { name: /Góp ý của con/ });
   await expect(row).toContainText("1 chưa đọc");
   await row.click();
   await expect(page).toHaveURL(/\/parent\/feedback$/);
@@ -2437,7 +2437,7 @@ test("Góp ý: the child sends from the Góp ý tab (told parents read it); limi
   expect(seen?.seen_at).not.toBeNull();
   expect(seen?.body).toBe("Cho con chọn màu nền tối");
   await page.goto("/parent/more");
-  await expect(page.getByRole("link", { name: /Góp ý của con/ })).not.toContainText("chưa đọc");
+  await expect(page.getByRole("main").getByRole("link", { name: /Góp ý của con/ })).not.toContainText("chưa đọc");
 });
 
 test("R3a nhân vật: the child makes a character (codes only); bad codes refused; parent and anon refused; no direct writes; emoji beside words", async ({ page, browser, request }) => {

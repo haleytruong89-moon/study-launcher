@@ -26,7 +26,7 @@ export default async function SlotsPage() {
   return (
     <>
       <ParentHeader title="App môn học" current="/parent/slots" />
-      <main className="mx-auto flex max-w-lg flex-col gap-8 px-4 py-6">
+      <main className="mx-auto flex max-w-lg lg:max-w-3xl lg:px-8 flex-col gap-8 px-4 py-6">
         <p className="text-sm text-ink/70">
           Mỗi môn gắn với một app học. Khi máy đang khóa, con vẫn mở được các app này. App “đang xây” hiện cho con biết nhưng không tính vào việc phải làm.
         </p>

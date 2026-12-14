@@ -36,8 +36,8 @@ export default async function TimetablePage() {
   const today = localDate(new Date());
   return (
     <>
-      <ParentHeader title="Thời khóa biểu" current="/parent/timetable" />
-      <main className="mx-auto flex max-w-2xl flex-col gap-5 px-4 py-6">
+      <ParentHeader title="Lịch học" current="/parent/timetable" wide />
+      <main className="mx-auto flex max-w-2xl flex-col lg:max-w-6xl lg:px-8 gap-5 px-4 py-6">
         <p className="text-sm text-ink/75">
           Mỗi con một thời khóa biểu, có <b>ngày áp dụng</b>. Từ 21/11 <b>con tự sửa</b> thời khóa biểu và học thêm ở Góc học tập → Lịch của con → Sửa lịch học; bố mẹ cũng <b>dán được cả danh sách học thêm</b> ở mục của từng con. Mỗi lần con sửa hiện ở mục “Con sửa gần đây” bên dưới, bố mẹ khôi phục được bản trước.
         </p>

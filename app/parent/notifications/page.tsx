@@ -31,7 +31,7 @@ export default async function NotificationsPage() {
   return (
     <>
       <ParentHeader title="Thông báo" current="/parent/notifications" />
-      <main className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-6">
+      <main className="mx-auto flex max-w-lg lg:max-w-3xl lg:px-8 flex-col gap-4 px-4 py-6">
         <section className="flex flex-col gap-2 rounded-2xl bg-white p-4">
           <h2 className="font-bold">Bố mẹ nhận thông báo khi</h2>
           <ul className="list-disc pl-5 text-sm text-ink/80">
