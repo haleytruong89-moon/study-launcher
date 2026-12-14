@@ -3,6 +3,11 @@
 # Do NOT declare [storage.buckets.*] or [functions.*] here: those WOULD be deployed to production.
 project_id = "study-launcher"
 
+[api]
+# The browser-facing Data API of the LOCAL stack: the ALE engine (SQL 0036/0037) is read by the server
+# through schema "ale". On the real project the parent adds "ale" under Data API > Exposed schemas.
+schemas = ["public", "graphql_public", "ale"]
+
 [db]
 major_version = 17
 
