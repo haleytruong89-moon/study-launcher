@@ -1740,6 +1740,30 @@ select test_helpers.expect_count('parentB sees only family B progress (1)', (sel
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000d1', false);
 select test_helpers.expect_count('child of B sees only own progress (1)', (select count(*) from public.study_app_progress), 1);
 
+-- 0037 Đợt 3: task_templates.active_from / active_until — the parent sets a range, a reversed
+-- range is refused, a child still cannot write.
+reset role;
+insert into public.task_templates (id, family_id, child_id, part, title, weekdays, min_minutes) values
+  ('30000000-0000-0000-0000-000000000037', '10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'extra', 'Ôn thi range', '{1,2,3,4,5,6,7}', 20)
+on conflict do nothing;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+update public.task_templates set active_from = '2026-12-15', active_until = '2026-12-20' where id = '30000000-0000-0000-0000-000000000037';
+select test_helpers.expect_count('parentA sets a date range (1)',
+  (select count(*) from public.task_templates where id = '30000000-0000-0000-0000-000000000037' and active_from = '2026-12-15' and active_until = '2026-12-20'), 1);
+do $$
+begin
+  update public.task_templates set active_from = '2026-12-21' where id = '30000000-0000-0000-0000-000000000037';
+  raise exception 'FAIL: reversed date range accepted';
+exception when check_violation then raise notice 'ok: active_from after active_until refused';
+end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c1', false);
+update public.task_templates set active_until = '2027-01-31' where id = '30000000-0000-0000-0000-000000000037';
+reset role;
+select test_helpers.expect_count('a child cannot change the range (still 20/12)',
+  (select count(*) from public.task_templates where id = '30000000-0000-0000-0000-000000000037' and active_until = '2026-12-20'), 1);
+delete from public.task_templates where id = '30000000-0000-0000-0000-000000000037';
+
 reset role;
 drop schema test_helpers cascade;
 \echo RLS OK

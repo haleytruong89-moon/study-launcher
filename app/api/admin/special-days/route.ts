@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withDateRange } from "@/lib/dayState/templateDates";
 import { z } from "zod";
 import { firstIssue, isFamilyChild, jsonError, readJson, requireParent, writeAudit } from "@/lib/admin/guard";
 import { DAY_TYPES, decideSpecialDay, type TemplateForDay } from "@/lib/admin/specialDay";
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
   if (!(await isFamilyChild(ctx.db, b.childId))) return jsonError("Không tìm thấy tài khoản con.", 400);
 
   const [templates, previous] = await Promise.all([
-    ctx.db.from("task_templates").select("id, part, title, weekdays, sort, active").eq("child_id", b.childId),
+    ctx.db.from("task_templates").select("*").eq("child_id", b.childId), // "*": works before and after SQL 0037
     ctx.db.from("day_sessions").select("day_type, disabled_template_ids").eq("child_id", b.childId).eq("local_date", b.date).maybeSingle(),
   ]);
   if (templates.error || previous.error) {
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
     return jsonError("Không đọc được lịch của con, thử lại.", 500);
   }
 
-  const decided = decideSpecialDay(b, new Date(), (templates.data ?? []) as TemplateForDay[]);
+  const decided = decideSpecialDay(b, new Date(), ((templates.data ?? []) as TemplateForDay[]).map(withDateRange));
   if (!decided.ok) return jsonError(decided.error, 400);
   const row = decided.row;
 

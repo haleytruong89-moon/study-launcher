@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { loadChildren, requireParentPage } from "@/lib/admin/page";
+import { withDateRange, rangeEnded } from "@/lib/dayState/templateDates";
+import { rangeLabel } from "@/lib/parent/assignRange";
 import { formatWeekdays } from "@/lib/subjects";
+import { localDate } from "@/lib/time";
 import { ParentHeader } from "../parent-header";
 import { TemplateForm } from "./template-form";
 import { emptyTemplate, type SlotOption } from "./values";
@@ -19,6 +22,8 @@ interface TemplateRow {
   deep_link: string | null;
   sort: number;
   active: boolean;
+  activeFrom: string | null;
+  activeUntil: string | null;
 }
 
 const WEEK = [
@@ -43,14 +48,16 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
   const [{ data: rows }, { data: slotRows }, { data: settings }] = await Promise.all([
     db
       .from("task_templates")
-      .select("id, child_id, part, title, subject, app_slot_id, weekdays, min_minutes, deep_link, sort, active")
+      // "*": works before and after SQL 0037 (active_from / active_until).
+      .select("*")
       .order("active", { ascending: false })
       .order("sort")
       .order("created_at"),
     db.from("app_slots").select("id, child_id, label, active").eq("active", true).order("subject"),
     db.from("family_settings").select("extra_min_minutes, skill_min_minutes").eq("family_id", me.profile.family_id).maybeSingle(),
   ]);
-  const templates = (rows ?? []) as TemplateRow[];
+  const templates = ((rows ?? []) as Omit<TemplateRow, "activeFrom" | "activeUntil">[]).map(withDateRange);
+  const today = localDate(new Date());
   const slots: SlotOption[] = (slotRows ?? []).map((s) => ({ id: s.id, childId: s.child_id, label: s.label }));
   const defaults = { extra: settings?.extra_min_minutes ?? 20, skill: settings?.skill_min_minutes ?? 20 };
 
@@ -90,21 +97,22 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
             </div>
             <ul className="rounded-2xl bg-white px-4">
               {WEEK.map(([d, name]) => {
-                const today = templates.filter((t) => t.child_id === shown.id && t.active && t.weekdays.includes(d));
+                const onDay = templates.filter((t) => t.child_id === shown.id && t.active && t.weekdays.includes(d) && !rangeEnded(t, today));
                 return (
                   <li key={d} aria-label={name} className="flex items-start gap-3 border-t border-ink/10 py-2.5 first:border-t-0">
                     <span className="w-8 shrink-0 pt-1.5 font-extrabold">{name}</span>
                     <span className="flex grow flex-wrap gap-1.5">
-                      {today.length === 0 ? (
+                      {onDay.length === 0 ? (
                         <span className="pt-1.5 text-sm text-ink/60">Nghỉ</span>
                       ) : (
-                        today.map((t) => (
+                        onDay.map((t) => (
                           <a
                             key={t.id}
                             href={`#tpl-${t.id}`}
                             className={`inline-flex min-h-9 items-center rounded-lg px-2.5 text-[13px] font-bold ${t.part === "extra" ? "bg-[#E3ECF7] text-[#1F4778]" : "bg-[#E4EFE9] text-[#1E443A]"}`}
                           >
                             {t.title} · {t.min_minutes ?? (t.part === "extra" ? defaults.extra : defaults.skill)}′
+                            {t.activeUntil ? ` · đến ${t.activeUntil.slice(8, 10)}/${t.activeUntil.slice(5, 7)}` : ""}
                           </a>
                         ))
                       )}
@@ -148,6 +156,7 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
                                   {formatWeekdays(t.weekdays)} · tối thiểu {t.min_minutes ?? (part === "extra" ? defaults.extra : defaults.skill)} phút
                                   {t.subject ? ` · ${t.subject}` : ""}
                                 </span>
+                                {rangeLabel(t.activeFrom, t.activeUntil, today) && <span className="text-sm font-semibold text-ink/80">Khoảng ngày: {rangeLabel(t.activeFrom, t.activeUntil, today)}</span>}
                                 <span className="text-sm font-semibold text-accent">Sửa</span>
                               </summary>
                               <div className="pt-4">
@@ -168,6 +177,8 @@ export default async function TemplatesPage({ searchParams }: { searchParams: Pr
                                     deepLink: t.deep_link ?? "",
                                     sort: t.sort,
                                     active: t.active,
+                                    activeFrom: t.activeFrom ?? "",
+                                    activeUntil: t.activeUntil ?? "",
                                   }}
                                 />
                               </div>

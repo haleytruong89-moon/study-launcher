@@ -3,6 +3,7 @@
 import { addDays, localDate } from "../time";
 import { toMs } from "./instants";
 import { canFinishAt, focusRun, pickRun, taskState, templateRuns, workedMinutes, type FocusRun } from "./runs";
+import { templateOnDate } from "./templateDates";
 import type { DayInput, HomeworkItemInput, PickView, TaskRunInput, TaskTemplateInput, TaskView } from "./types";
 
 export function compareTemplates(a: TaskTemplateInput, b: TaskTemplateInput): number {
@@ -12,18 +13,19 @@ export function compareTemplates(a: TaskTemplateInput, b: TaskTemplateInput): nu
 }
 
 /**
- * The templates of one part a child gets on a weekday: active, scheduled that ISO weekday
- * (1 = Monday ... 7 = Sunday) and not turned off for that date (day_sessions.disabled_template_ids),
- * in the list order. Shared by today's lists and the read-only "Lịch của con".
+ * The templates of one part a child gets on a date: active, scheduled that ISO weekday
+ * (1 = Monday ... 7 = Sunday), inside its date range if it has one (SQL 0037) and not turned off for
+ * that date (day_sessions.disabled_template_ids), in the list order. Shared by today's lists and the
+ * read-only "Lịch của con".
  */
-export function scheduledTemplates(templates: readonly TaskTemplateInput[], part: "extra" | "skill", weekday: number, disabled: ReadonlySet<string>): TaskTemplateInput[] {
-  return templates.filter((t) => t.part === part && t.active && t.weekdays.includes(weekday) && !disabled.has(t.id)).sort(compareTemplates);
+export function scheduledTemplates(templates: readonly TaskTemplateInput[], part: "extra" | "skill", date: string, disabled: ReadonlySet<string>): TaskTemplateInput[] {
+  return templates.filter((t) => t.part === part && templateOnDate(t, date) && !disabled.has(t.id)).sort(compareTemplates);
 }
 
 export function templateViews(
   input: DayInput,
   part: "extra" | "skill",
-  weekday: number,
+  date: string,
   disabled: Set<string>,
   runsToday: TaskRunInput[],
   nowMs: number,
@@ -31,7 +33,7 @@ export function templateViews(
 ): TaskView[] {
   const slots = new Map(input.appSlots.map((s) => [s.id, s]));
   const fallbackMin = part === "extra" ? input.settings.extraMinMinutes : input.settings.skillMinMinutes;
-  return scheduledTemplates(input.templates, part, weekday, disabled)
+  return scheduledTemplates(input.templates, part, date, disabled)
     .map((t) => {
       const slot = t.appSlotId !== null ? slots.get(t.appSlotId) : undefined;
       const placeholder = slot?.kind === "placeholder";

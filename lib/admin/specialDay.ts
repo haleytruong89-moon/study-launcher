@@ -16,7 +16,8 @@
  * - "normal" and "sick" clear the turned-off list (it only matters on exam / holiday days).
  */
 import type { DayType } from "@/lib/dayState";
-import { addDays, isoWeekday, localDate } from "@/lib/time";
+import { addDays, localDate } from "@/lib/time";
+import { templateOnDate } from "@/lib/dayState/templateDates";
 
 export type { DayType };
 
@@ -42,15 +43,16 @@ export interface TemplateForDay {
   part: "extra" | "skill";
   title: string;
   weekdays: number[];
+  activeFrom?: string | null;
+  activeUntil?: string | null;
   sort: number;
   active: boolean;
 }
 
 /** The child's active tasks scheduled on `date`'s weekday: Part 1 (extra) first, then Part 2. */
 export function templatesForDate<T extends TemplateForDay>(templates: readonly T[], date: string): T[] {
-  const wd = isoWeekday(date);
   return templates
-    .filter((t) => t.active && t.weekdays.includes(wd))
+    .filter((t) => templateOnDate(t, date))
     .sort((a, b) => {
       if (a.part !== b.part) return a.part === "extra" ? -1 : 1;
       if (a.sort !== b.sort) return a.sort - b.sort;

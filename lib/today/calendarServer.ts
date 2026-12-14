@@ -19,6 +19,8 @@ interface TemplateRow {
   subject: string | null;
   app_slot_id: string | null;
   weekdays: number[] | null;
+  active_from?: string | null;
+  active_until?: string | null;
   min_minutes: number | null;
   deep_link: string | null;
   sort: number;
@@ -45,7 +47,8 @@ export async function readCalendar(ctx: ChildContext, range: { from: string; to:
     ctx.db.from("day_sessions").select("local_date, day_type, disabled_template_ids").eq("child_id", ctx.childId).gte("local_date", range.from).lte("local_date", range.to),
     ctx.db
       .from("task_templates")
-      .select("id, part, title, subject, app_slot_id, weekdays, min_minutes, deep_link, sort, active")
+      // "*" (not a column list) so this keeps working in the minutes between a deploy and SQL 0037.
+      .select("*")
       .eq("child_id", ctx.childId)
       .eq("active", true),
     ctx.db.from("app_slots").select("id, kind").eq("family_id", ctx.familyId),
@@ -64,6 +67,8 @@ export async function readCalendar(ctx: ChildContext, range: { from: string; to:
         subject: t.subject,
         appSlotId: t.app_slot_id,
         weekdays: t.weekdays ?? [],
+        activeFrom: t.active_from ?? null,
+        activeUntil: t.active_until ?? null,
         minMinutes: t.min_minutes,
         deepLink: t.deep_link,
         sort: t.sort,

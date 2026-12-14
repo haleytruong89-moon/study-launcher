@@ -85,6 +85,9 @@ export interface TaskTemplateInput {
   appSlotId: string | null;
   /** 1 = Monday ... 7 = Sunday */
   weekdays: number[];
+  /** Inclusive local-date range (SQL 0037); null / absent = no limit. */
+  activeFrom?: string | null;
+  activeUntil?: string | null;
   minMinutes: number | null;
   deepLink: string | null;
   sort: number;

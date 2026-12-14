@@ -1,15 +1,20 @@
 import Link from "next/link";
 import { loadChildren, requireParentPage } from "@/lib/admin/page";
+import { withDateRange } from "@/lib/dayState/templateDates";
+import { rangeLabel } from "@/lib/parent/assignRange";
 import { studyAppUrl } from "@/lib/studyApps";
+import { localDate } from "@/lib/time";
 import { ParentHeader } from "../parent-header";
+import { AssignForm } from "./assign-form";
 import { StudyAppActions } from "./study-app-actions";
 import { StudyAppUpload } from "./upload-form";
 
 export const dynamic = "force-dynamic";
 
 /**
- * App ôn tập (SQL 0029): the parent uploads the .html review apps made in Xưởng ôn tập, copies
- * each app's address into a supplementary task (Lịch việc mỗi tuần › Link), turns apps on / off.
+ * App ôn tập (SQL 0029): the parent uploads the .html review apps made in Xưởng ôn tập, turns apps
+ * on / off and (Đợt 3, SQL 0037) "Giao cho con" each app for a date range: a bài bổ sung linked to
+ * the app's address. The tasks already linked to an app are listed under it.
  */
 export default async function StudyAppsPage() {
   const { db } = await requireParentPage();
@@ -21,6 +26,11 @@ export default async function StudyAppsPage() {
     .order("active", { ascending: false })
     .order("title");
   const apps = (data ?? []) as { id: string; child_id: string | null; slug: string; title: string; active: boolean; updated_at: string }[];
+  const today = localDate(new Date());
+  // "*": works before and after SQL 0037 (active_from / active_until).
+  const { data: tplRows } = await db.from("task_templates").select("*").eq("active", true).not("deep_link", "is", null);
+  type Linked = { id: string; child_id: string; title: string; deep_link: string; activeFrom: string | null; activeUntil: string | null };
+  const linked = ((tplRows ?? []) as (Omit<Linked, "activeFrom" | "activeUntil"> & { active_from?: string | null; active_until?: string | null })[]).map(withDateRange);
   const nameOf = (id: string | null) => (id ? (kids.find((k) => k.id === id)?.name ?? "?") : "Cả nhà");
   const appUrl = process.env.NEXT_PUBLIC_APP_URL;
 
@@ -34,11 +44,11 @@ export default async function StudyAppsPage() {
             đăng nhập gì thêm. App không gọi được trang nào khác.
           </p>
           <p>
-            Để giao làm bài: chép link của app → vào{" "}
+            Để giao làm bài: bấm <b>Giao cho con</b> dưới app, chọn con và khoảng ngày. Bài hiện ở{" "}
             <Link href="/parent/templates" className="font-semibold text-accent underline">
               Lịch việc mỗi tuần
             </Link>{" "}
-            → thêm <b>Bài bổ sung</b> (tên bắt đầu bằng “Ôn thi” nếu là bài ôn thi) → dán vào ô <b>Link</b>.
+            và tự tắt sau ngày kết thúc.
           </p>
         </div>
 
@@ -61,6 +71,27 @@ export default async function StudyAppsPage() {
                       </span>
                     </span>
                   </div>
+                  {(() => {
+                    const url = studyAppUrl(appUrl, a.slug);
+                    const mine = linked.filter((t) => t.deep_link === url || t.deep_link.endsWith(`/on-tap/${a.slug}`));
+                    return (
+                      <>
+                        {mine.length > 0 && (
+                          <ul aria-label={`Đã giao ${a.title}`} className="flex flex-col gap-1 text-sm">
+                            {mine.map((t) => (
+                              <li key={t.id}>
+                                <Link href={`/parent/templates?con=${t.child_id}#tpl-${t.id}`} className="font-semibold text-accent underline">
+                                  {nameOf(t.child_id)}
+                                </Link>{" "}
+                                · {rangeLabel(t.activeFrom, t.activeUntil, today) ?? "mỗi tuần, không hạn"}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {a.active && <AssignForm appTitle={a.title} url={url} kids={kids} childId={a.child_id} today={today} />}
+                      </>
+                    );
+                  })()}
                   <StudyAppActions
                     id={a.id}
                     slug={a.slug}

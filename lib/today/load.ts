@@ -176,7 +176,8 @@ export async function loadDay(db: SupabaseClient, childId: string, familyId: str
       .or(`done_at.is.null,done_at.gte.${startOfWeek}`),
     db
       .from("task_templates")
-      .select("id, part, title, subject, app_slot_id, weekdays, min_minutes, deep_link, sort, active")
+      // "*" (not a column list) so this keeps working in the minutes between a deploy and SQL 0037.
+      .select("*")
       .eq("child_id", childId)
       .eq("active", true),
     db.from("app_slots").select("id, kind, label, url, active").eq("family_id", familyId),
@@ -242,6 +243,8 @@ export async function loadDay(db: SupabaseClient, childId: string, familyId: str
         subject: t.subject,
         appSlotId: t.app_slot_id,
         weekdays: t.weekdays,
+        activeFrom: t.active_from ?? null,
+        activeUntil: t.active_until ?? null,
         minMinutes: t.min_minutes,
         deepLink: t.deep_link,
         sort: t.sort,

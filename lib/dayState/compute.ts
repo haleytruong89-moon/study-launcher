@@ -1,6 +1,6 @@
 /** computeDayState: the status machine of DESIGN section 5 (rules in lib/dayState.ts). */
 
-import { addDays, isoWeekday, localDate, nextMidnight, weekStart } from "../time";
+import { addDays, localDate, nextMidnight, weekStart } from "../time";
 import { breakBank, breakMaxOf, breakRunCapOf, breakTiersOf, focusIntervals, MIN_BREAK_MINUTES, nextTierOf, type BankResult, type Interval } from "./breakBank";
 import { iso, MINUTE_MS, startOfLocalDayMs, toMs, toMsOrNull } from "./instants";
 import { nightWindow } from "./night";
@@ -23,7 +23,6 @@ export function computeDayState(input: DayInput, now: Date): DayState {
   const milestones: DayMilestones = {};
 
   const runsToday = input.runs.filter((r) => r.localDate === today);
-  const weekday = isoWeekday(today);
   const disabled = new Set(session.disabledTemplateIds);
 
   // R8b: the runs that count as focus (interpretation 19), collected while listing the tasks.
@@ -33,7 +32,7 @@ export function computeDayState(input: DayInput, now: Date): DayState {
   const homework = homeworkViews(input, today, runsToday, nowMs, focusRuns);
   const part1Items = [
     ...homework.filter((i) => i.group === "due"),
-    ...templateViews(input, "extra", weekday, disabled, runsToday, nowMs, focusRuns),
+    ...templateViews(input, "extra", today, disabled, runsToday, nowMs, focusRuns),
     ...homework.filter((i) => i.group === "upcoming"),
   ];
   const pick = pickQuota(part1Items, settings.homeworkMinUpcoming);
@@ -42,7 +41,7 @@ export function computeDayState(input: DayInput, now: Date): DayState {
   const part1Empty = part1Count.total === 0;
 
   // --- Part 2: skill templates of today. Open in parallel with Part 1 (R1, 07/11/2026) ---
-  const part2Items = templateViews(input, "skill", weekday, disabled, runsToday, nowMs, focusRuns);
+  const part2Items = templateViews(input, "skill", today, disabled, runsToday, nowMs, focusRuns);
   const part2Count = countPart(part2Items);
   const part2Empty = part2Count.total === 0;
 

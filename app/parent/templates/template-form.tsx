@@ -39,6 +39,7 @@ export function TemplateForm({
     setError(null);
     setSaved(false);
     if (v.weekdays.length === 0) return setError("Chọn ít nhất 1 thứ trong tuần.");
+    if (v.activeFrom && v.activeUntil && v.activeFrom > v.activeUntil) return setError("Ngày bắt đầu phải trước ngày kết thúc.");
     setBusy(true);
     const body = {
       childId: v.childId,
@@ -51,6 +52,8 @@ export function TemplateForm({
       deepLink: v.deepLink.trim() || null,
       sort: v.sort,
       active: v.active,
+      activeFrom: v.activeFrom || null,
+      activeUntil: v.activeUntil || null,
     };
     const err = initial.id
       ? await sendJson("PATCH", `/api/admin/templates/${initial.id}`, body)
@@ -147,6 +150,20 @@ export function TemplateForm({
             </button>
           ))}
         </div>
+      </fieldset>
+      <fieldset className="flex flex-col gap-1">
+        <legend className="mb-1 text-sm font-semibold">Chỉ trong khoảng ngày (tùy chọn)</legend>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="flex flex-col gap-1 text-sm">
+            Từ ngày
+            <input type="date" value={v.activeFrom} max={v.activeUntil || undefined} onChange={(e) => setV({ ...v, activeFrom: e.target.value })} className={input} />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            Đến hết ngày
+            <input type="date" value={v.activeUntil} min={v.activeFrom || undefined} onChange={(e) => setV({ ...v, activeUntil: e.target.value })} className={input} />
+          </label>
+        </div>
+        <p className="text-xs text-ink/60">Để trống = tuần nào cũng có. Qua ngày kết thúc, việc tự tắt.</p>
       </fieldset>
       <label className="flex flex-col gap-1 text-sm font-semibold">
         Thời gian tối thiểu (phút)
