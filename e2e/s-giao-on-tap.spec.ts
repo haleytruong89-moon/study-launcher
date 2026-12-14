@@ -59,9 +59,19 @@ test("Giao cho con: a Xưởng app for a date range becomes a dated bài bổ su
     await form.getByLabel("Đến hết ngày").fill(until);
     await form.getByLabel("Tối thiểu mỗi ngày (phút)").fill("15");
     await form.getByRole("button", { name: "Giao bài" }).click();
-    await expect(
-      row.getByRole("button", { name: /Đã giao cho .* · Giao thêm/ }),
-    ).toBeVisible();
+    // Saved in the database, or the form's own error (shown in the failure message).
+    await expect
+      .poll(
+        async () => {
+          const alert = row.getByRole("alert");
+          if ((await alert.count()) > 0) return `alert: ${await alert.first().innerText()}`;
+          const { data } = await db.from("task_templates").select("id").eq("child_id", childId).like("deep_link", `%/on-tap/${SLUG}`);
+          return (data ?? []).length > 0 ? "saved" : "waiting";
+        },
+        { timeout: 15_000 },
+      )
+      .toBe("saved");
+    await expect(row.getByRole("button", { name: /Đã giao cho .* · Giao thêm/ })).toBeVisible({ timeout: 10_000 });
 
     const { data: tpl } = await db
       .from("task_templates")
