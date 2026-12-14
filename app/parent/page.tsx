@@ -11,7 +11,9 @@ import { DAY_TYPE_INFO, specialDayWindow, type TemplateForDay } from "@/lib/admi
 import { suggestionText, TRUST_DISMISSED, TRUST_SET, trustSuggestion, weekStartIso, type TrustDecisionRow } from "@/lib/admin/trust";
 import { localDate } from "@/lib/time";
 import { dayMonth, freeMeter, freeMeterParentLine, longDate, vnTime } from "@/lib/today/view";
+import { loadPlanDays } from "@/lib/plan/load";
 import { OverrideSheet } from "./override-sheet";
+import { PlanToday } from "./plan-today";
 import { ParentHeader } from "./parent-header";
 import { RefreshEvery } from "./refresh-every";
 import { SpecialDaySheet, type SpecialDayRow } from "./special-day-sheet";
@@ -60,12 +62,14 @@ export default async function ParentHome() {
     );
   }
 
-  const [kids, [{ count: pending }, templateRes, specialRes, rulesRes, decisionsRes], learning, prepLines] = await Promise.all([
+  const [kids, [{ count: pending }, templateRes, specialRes, rulesRes, decisionsRes], learning, prepLines, plan] = await Promise.all([
     loadChildrenToday(db, me.profile.family_id, children, today, now),
     familyReads,
     loadLearning(db, children.map((c) => c.id), today),
     // 21/11/2026: "Chuẩn bị cho ngày mai" (the child ticks, the parents see it).
     loadPrepLines(db, children.map((c) => c.id), today, now),
+    // 14/12/2026: the evening plan from Xưởng ôn tập (display only).
+    loadPlanDays(db, children.map((c) => c.id), today),
   ]);
   // L-3: one line per child about the learning apps (the tutor's own numbers; links to Ngày của con).
   const learningLine = (childId: string) => homeLine(buildLearningTiles(childId, today, learning.cards, learning.attention, learning.pendingRules, false));
@@ -102,7 +106,11 @@ export default async function ParentHome() {
       {/* Phone: one column (date, Cần bố mẹ làm, children). Desktop (parent UI audit 13/12/2026): the
           children side by side, "Cần bố mẹ làm" in a column on the right that stays in view. */}
       <main className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-4 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-5 lg:px-8 lg:py-6">
-        <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1">
+        <div className="lg:col-start-1 lg:row-start-1">
+          <PlanToday plan={plan} kids={children.map((c) => ({ id: c.id, name: c.display_name, color: c.color ?? "#2B5D4F" }))} date={today} now={now} />
+        </div>
+
+        <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <p className="text-sm font-semibold text-ink/70">
             {longDate(today)} · cập nhật {vnTime(now.toISOString())}
           </p>
@@ -140,7 +148,7 @@ export default async function ParentHome() {
           )}
         </div>
 
-        <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1 lg:gap-5 xl:grid xl:grid-cols-2 xl:items-start">
+        <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-2 lg:gap-5 xl:grid xl:grid-cols-2 xl:items-start">
           {kids.map((k) => (
             <ChildCard key={k.child.id} kid={k} special={special} learning={learningLine(k.child.id)} prepLine={prepLines.get(k.child.id) ?? null} nowMs={now.getTime()} />
           ))}
