@@ -41,7 +41,9 @@ export function StudyAppActions({
   async function toggle() {
     setError(null);
     setBusy(true);
-    const err = await sendJson("PATCH", `/api/admin/study-apps/${id}`, { active: !active });
+    const err = await sendJson("PATCH", `/api/admin/study-apps/${id}`, {
+      active: !active,
+    });
     setBusy(false);
     if (err) return setError(err);
     router.refresh();
@@ -51,7 +53,9 @@ export function StudyAppActions({
     setError(null);
     setBusy(true);
     // "" = whole family (child_id null); the server checks the child is in this family.
-    const err = await sendJson("PATCH", `/api/admin/study-apps/${id}`, { childId: value || null });
+    const err = await sendJson("PATCH", `/api/admin/study-apps/${id}`, {
+      childId: value || null,
+    });
     setBusy(false);
     if (err) return setError(err);
     router.refresh();
@@ -61,13 +65,25 @@ export function StudyAppActions({
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
         {/* The app is a standalone page, not a Next.js route: plain <a>. */}
-        <a href={`/on-tap/${slug}`} className="btn border border-ink/20 bg-white text-sm no-underline">
+        <a
+          href={`/on-tap/${slug}`}
+          className="btn border border-ink/20 bg-white text-sm no-underline"
+        >
           Mở thử
         </a>
-        <button type="button" onClick={() => void copy()} className="btn border border-ink/20 bg-white text-sm">
+        <button
+          type="button"
+          onClick={() => void copy()}
+          className="btn border border-ink/20 bg-white text-sm"
+        >
           {copied ? "Đã chép link ✓" : "Chép link"}
         </button>
-        <button type="button" disabled={busy} onClick={() => void toggle()} className="btn border border-ink/20 bg-white text-sm">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void toggle()}
+          className="btn border border-ink/20 bg-white text-sm"
+        >
           {busy ? "Đang lưu…" : active ? "Tắt app" : "Bật lại"}
         </button>
       </div>
