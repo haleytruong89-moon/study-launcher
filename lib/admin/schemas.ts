@@ -259,6 +259,12 @@ export const templateSchema = z.object({
   deepLink: optionalUrl,
   sort: int(-1000, 1000).default(0),
   active: z.boolean().default(true),
+  // Đợt 3 (SQL 0037): optional inclusive date range; null = no limit.
+  activeFrom: localDateSchema.nullish().transform((v) => v ?? null),
+  activeUntil: localDateSchema.nullish().transform((v) => v ?? null),
+}).refine((t) => t.activeFrom === null || t.activeUntil === null || t.activeFrom <= t.activeUntil, {
+  message: "Ngày bắt đầu phải trước ngày kết thúc",
+  path: ["activeUntil"],
 });
 export type TemplateInput = z.infer<typeof templateSchema>;
 
@@ -274,6 +280,8 @@ export function templateToRow(t: TemplateInput) {
     deep_link: t.deepLink,
     sort: t.sort,
     active: t.active,
+    active_from: t.activeFrom,
+    active_until: t.activeUntil,
   };
 }
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withDateRange } from "@/lib/dayState/templateDates";
 import { loadChildren, requireParentPage } from "@/lib/admin/page";
 import { loadChildrenToday, type ChildToday } from "@/lib/parent/load";
 import { loadPrepLines } from "@/lib/parent/prep";
@@ -29,7 +30,7 @@ export default async function ParentHome() {
   // trip instead of two). Awaited below, so an error behaves as before.
   const familyReads = Promise.all([
     db.from("unlock_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    db.from("task_templates").select("id, child_id, part, title, weekdays, sort, active").eq("active", true),
+    db.from("task_templates").select("*").eq("active", true), // "*": works before and after SQL 0037
     db
       .from("day_sessions")
       .select("child_id, local_date, day_type, disabled_template_ids")
@@ -75,7 +76,7 @@ export default async function ParentHome() {
   const decisions = (decisionsRes.data ?? []) as TrustDecisionRow[];
   type TemplateRow = TemplateForDay & { child_id: string };
   type SpecialRow = { child_id: string; local_date: string; day_type: SpecialDayRow["dayType"]; disabled_template_ids: string[] | null };
-  const templateRows = (templateRes.data ?? []) as TemplateRow[];
+  const templateRows = ((templateRes.data ?? []) as TemplateRow[]).map(withDateRange);
   const specialRows = (specialRes.data ?? []) as SpecialRow[];
   const special = { today, maxDate: range.to, templateRows, specialRows, trustRules, decisions };
   const awaiting = kids.reduce((n, k) => n + (k.overview?.awaiting ?? 0), 0);

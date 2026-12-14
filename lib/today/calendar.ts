@@ -315,9 +315,8 @@ export function buildCalendar(range: { from: string; to: string }, today: string
   for (let date = range.from; date <= range.to; date = addDays(date, 1)) {
     const session = sessions.get(date);
     const disabled = new Set(session?.disabled_template_ids ?? []);
-    const weekday = isoWeekday(date);
     const skills = (["extra", "skill"] as const).flatMap((part) =>
-      scheduledTemplates(rows.templates, part, weekday, disabled)
+      scheduledTemplates(rows.templates, part, date, disabled)
         .filter((t) => t.appSlotId === null || !placeholders.has(t.appSlotId))
         .map((t): CalendarSkill => {
           // 21/11/2026: the same name as on Hôm nay ("English · Practice").

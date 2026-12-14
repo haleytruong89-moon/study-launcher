@@ -2155,3 +2155,14 @@ describe("night lock", () => {
     expect(computeDayState(input(), vn(`${TODAY} 00:30`)).status).toBe("FREE_READY");
   });
 });
+
+describe("Đợt 3: template date range (SQL 0037)", () => {
+  const ranged = tpl("ontap", "extra", { activeFrom: TOMORROW, activeUntil: "2026-10-16" });
+  const keys = (d: string) => computeDayState(input({ templates: [ranged, tpl("daily", "extra")] }), vn(`${d} 15:00`)).part1.items.map((i) => i.id);
+  it("schedules a ranged task only inside its range (inclusive)", () => {
+    expect(keys(TODAY)).toEqual(["daily"]);
+    expect(keys(TOMORROW)).toEqual(["daily", "ontap"]);
+    expect(keys("2026-10-16")).toEqual(["daily", "ontap"]);
+    expect(keys("2026-10-17")).toEqual(["daily"]);
+  });
+});

@@ -183,6 +183,7 @@ export type {
 } from "./dayState/types";
 export { splitTemplateRuns } from "./dayState/runs";
 export { appLabelOf, scheduledTemplates } from "./dayState/tasks";
+export { inDateRange, rangeEnded, templateOnDate } from "./dayState/templateDates";
 export { isDayOk } from "./dayState/week";
 export type { BankBreak, BankResult, BreakTier, Interval } from "./dayState/breakBank";
 export {

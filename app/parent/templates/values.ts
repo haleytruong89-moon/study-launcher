@@ -12,6 +12,9 @@ export interface TemplateValues {
   deepLink: string;
   sort: number;
   active: boolean;
+  /** Đợt 3 (SQL 0037): "" = no limit. */
+  activeFrom: string;
+  activeUntil: string;
 }
 
 export interface SlotOption {
@@ -21,5 +24,5 @@ export interface SlotOption {
 }
 
 export function emptyTemplate(childId: string, part: TemplateValues["part"] = "extra"): TemplateValues {
-  return { childId, part, title: "", subject: "", appSlotId: null, weekdays: [], minMinutes: "", deepLink: "", sort: 0, active: true };
+  return { childId, part, title: "", subject: "", appSlotId: null, weekdays: [], minMinutes: "", deepLink: "", sort: 0, active: true, activeFrom: "", activeUntil: "" };
 }
