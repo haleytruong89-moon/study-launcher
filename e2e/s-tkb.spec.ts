@@ -45,7 +45,8 @@ test("Thời khóa biểu: paste → Giao bài suggests the due date → the chi
 
     // Giao bài: Toán → the hint names the next lesson day.
     await page.goto("/parent/homework");
-    await page.getByRole("button", { name: "Giao bài mới" }).click();
+    await page.getByRole("button", { name: /^\+ Giao cho / }).first().click();
+  await page.getByRole("button", { name: /^Bài trên lớp/ }).click();
     const form = page.getByRole("form", { name: "Giao bài tập" });
     const pickKid = form.getByRole("button", { name: kid?.display_name as string, exact: true });
     if ((await pickKid.count()) > 0) await pickKid.click();

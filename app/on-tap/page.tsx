@@ -30,7 +30,7 @@ export default async function OnTapPage() {
       </Link>
       <h1 className="text-2xl font-extrabold">Ôn tập</h1>
       {apps.length === 0 ? (
-        <p className="rounded-2xl bg-white p-5 text-ink/70">Chưa có app ôn tập nào. Bố mẹ thêm ở Thêm › App ôn tập.</p>
+        <p className="rounded-2xl bg-white p-5 text-ink/70">Chưa có app ôn tập nào. Bố mẹ thêm ở Thêm › Thư viện app.</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {apps.map((a) => (
