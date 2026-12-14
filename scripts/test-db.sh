@@ -52,7 +52,7 @@ fi
 grep -E "NOTICE:  ok|ALE OK" "$out3" | sed 's/^.*NOTICE:  //'
 grep -q "ALE OK" "$out3" || { echo "ALE test did not finish" >&2; exit 1; }
 
-echo "== ALE runtime test (0037)"
+echo "== ALE runtime test (0038)"
 out4="$(mktemp)"
 if ! PGOPTIONS="-c client_min_messages=notice" "${PSQL[@]}" -d "${DB}" -f supabase/tests/rls_ale_runtime_test.sql >"$out4" 2>&1; then
   cat "$out4"
