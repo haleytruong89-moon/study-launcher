@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { confirmRequestMessage, eveningMessage, parseSubscription, testMessage, unlockRequestMessage } from "@/lib/push/messages";
+import { confirmRequestMessage, eveningMessage, parseSubscription, planEnglishMessage, testMessage, unlockRequestMessage } from "@/lib/push/messages";
 
 // Parent decisions 01/11/2026 (S5): push for "Xin mở trang", "Nhờ bố mẹ xem", and a 21:45
 // reminder only when something waits. A push never carries the child's own words.
@@ -83,5 +83,19 @@ describe("parseSubscription", () => {
     ["huge endpoint", { endpoint: "https://push.example.com/" + "x".repeat(1100), keys: { p256dh, auth } }],
   ])("refuses %s", (_name, input) => {
     expect(parseSubscription(input)).toBeNull();
+  });
+});
+
+describe("planEnglishMessage (evening plan P2, 14/12/2026)", () => {
+  it("names the children and opens the evening plan", () => {
+    expect(planEnglishMessage(["Bé A", "Bé B"])).toEqual({
+      title: "Bài Anh cho mai chưa xong: Bé A, Bé B",
+      body: "Mai có lớp Anh · chạm để xem lịch tối",
+      url: "/parent#lich-toi",
+      tag: "plan-english",
+    });
+  });
+  it("sends nothing when every English homework is done", () => {
+    expect(planEnglishMessage([])).toBeNull();
   });
 });

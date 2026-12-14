@@ -46,7 +46,7 @@ test("Lịch tối: parent marks and moves; the child marks own item only", asyn
     const password = `Lt-${randomBytes(9).toString("base64url")}`;
     expect((await db.auth.admin.updateUserById(childId, { password })).error).toBeNull();
     await login(k, u.user?.email ?? "", password);
-    await k.goto("/today");
+    await k.goto("/today?tab=hom-nay");
     const card = k.getByRole("region", { name: "Lịch tối nay" });
     await expect(card).toContainText("E2E tự làm", { timeout: 15_000 });
     await expect(card.getByRole("listitem").filter({ hasText: "E2E mẹ kèm" })).toContainText("Bố mẹ đánh dấu");

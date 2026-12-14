@@ -34,7 +34,7 @@ export function PlanToday({ plan, kids, date, now }: { plan: PlanDays; kids: { i
   });
 
   return (
-    <section aria-labelledby="plan-h" className="flex flex-col gap-3">
+    <section id="lich-toi" aria-labelledby="plan-h" className="flex scroll-mt-4 flex-col gap-3">
       <div className="flex items-baseline justify-between gap-2">
         <h2 id="plan-h" className="text-xs font-extrabold tracking-wider text-ink/70 uppercase">
           Lịch tối của các con
@@ -67,7 +67,7 @@ export function PlanToday({ plan, kids, date, now }: { plan: PlanDays; kids: { i
         )}
       </div>
 
-      <PlanColumns columns={columns} viewer="parent" nowRowKeys={[...view.current.values()].map((r) => r.key)} />
+      <PlanColumns columns={columns} viewer="parent" nowRowKeys={[...view.current.values()].map((r) => r.key)} date={date} nowMin={nowMin} />
     </section>
   );
 }
