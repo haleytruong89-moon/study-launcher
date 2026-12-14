@@ -61,10 +61,13 @@ export function AssignForm({
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
+    // The link must be absolute (the template schema refuses a bare path); without NEXT_PUBLIC_APP_URL
+    // studyAppUrl gives "/on-tap/<slug>", so complete it with this page's own origin.
+    const link = /^https?:\/\//.test(url) ? url : new URL(url, window.location.origin).href;
     const c = {
       childId: v.childId,
       appTitle,
-      url,
+      url: link,
       from: v.from,
       until: v.until,
       weekdays: v.weekdays,
