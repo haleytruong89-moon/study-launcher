@@ -41,3 +41,16 @@ if ! PGOPTIONS="-c client_min_messages=notice" "${PSQL[@]}" -d "${DB}" -f supaba
 fi
 grep -E "NOTICE:  ok|TUTOR RLS OK" "$out2" | sed 's/^.*NOTICE:  //'
 grep -q "TUTOR RLS OK" "$out2" || { echo "tutor RLS test did not finish" >&2; exit 1; }
+
+echo "== ALE catalog test: schema ale"
+out3="$(mktemp)"
+if ! PGOPTIONS="-c client_min_messages=notice" "${PSQL[@]}" -d "${DB}" -f supabase/tests/rls_ale_test.sql >"$out3" 2>&1; then
+  cat "$out3"
+  echo "ALE test FAILED" >&2
+  exit 1
+fi
+grep -E "NOTICE:  ok|ALE OK" "$out3" | sed 's/^.*NOTICE:  //'
+grep -q "ALE OK" "$out3" || { echo "ALE test did not finish" >&2; exit 1; }
+
+echo "== ALE importer test (synthetic mini pack)"
+bash scripts/ale-import/test-import.sh

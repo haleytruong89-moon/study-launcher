@@ -23,3 +23,7 @@ playwright-report/
 
 # Claude Code agent worktrees
 /.claude/worktrees/
+
+# ALE importer plans hold private content: never commit them (scripts/ale-import/README.md)
+ale-plan*/
+plan.jsonl
