@@ -25,6 +25,7 @@ export const DEFERRED_DAYS = 14;
 
 export interface PlanItemRow {
   id: string;
+  item_id: string;
   child_id: string;
   local_date: string;
   shift: number | null;
@@ -36,6 +37,7 @@ export interface PlanItemRow {
   goal: { text?: string; questions?: number } | null;
   slug: string | null;
   owner: PlanOwner;
+  can_yield: boolean;
   status: PlanStatus;
 }
 
@@ -53,6 +55,7 @@ export interface PlanPatternRow {
   goal: { text?: string; questions?: number } | null;
   slug: string | null;
   owner: PlanOwner;
+  can_yield: boolean;
   valid_from: string | null;
   valid_until: string | null;
   created_at: string;
@@ -84,6 +87,10 @@ export interface DayRow {
   slug: string | null;
   owner: PlanOwner;
   status: PlanStatus | null;
+  /** May give way to something more urgent ("Nhường, dời sang mai"). */
+  canYield: boolean;
+  /** A week-template cell: the first mark saves it as a plan item (P2, 14/12/2026). */
+  templateStarts: string | null;
 }
 
 export interface TopCard {
@@ -96,6 +103,8 @@ export interface TopCard {
   status: PlanStatus | null;
   owner: PlanOwner | null;
   slug: string | null;
+  /** From 21:00: English homework for tomorrow's English class, still open (red). */
+  alert: boolean;
 }
 
 export interface ChildDay {
@@ -119,7 +128,17 @@ export interface DayInput {
   homework: readonly HomeworkRow[]; // open homework of the child
   /** Slug of the study app to open for a template "xuong" row without one (nearest assigned). */
   fallbackSlug: string | null;
+  /** Minutes since 00:00 Vietnam time, for the 21:00 English alert; omitted = no alert. */
+  nowMin?: number;
 }
+
+/** A plan item saved from a week-template cell (first mark): "mau-<date>-<child id>-<HHMM>". */
+export function templateItemId(date: string, childId: string, starts: string): string {
+  return `mau-${date}-${childId}-${starts.slice(0, 2)}${starts.slice(3, 5)}`;
+}
+export const isTemplateItem = (itemId: string) => itemId.startsWith("mau-");
+/** 21:00: from then, open English homework for tomorrow's English class turns red (P2, 14/12/2026). */
+export const ENGLISH_ALERT_MIN = 21 * 60;
 
 const hhmm = (t: string) => t.slice(0, 5);
 export const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
@@ -139,33 +158,38 @@ export function newestPatterns(patterns: readonly PlanPatternRow[], kind: "repea
   return own.filter((p) => p.import_id === newest.import_id);
 }
 
-const isEnglish = (subject: string) => /(^|\s)(anh|tiếng anh|english)(\s|$)/i.test(subject.trim());
+export const isEnglish = (subject: string) => /(^|\s)(anh|tiếng anh|english)(\s|$)/i.test(subject.trim());
 
 export function childDay(input: DayInput): ChildDay {
-  const { childId, date, items, deferred, patterns, extras, homework, fallbackSlug } = input;
+  const { childId, date, items, deferred, patterns, extras, homework, fallbackSlug, nowMin } = input;
   const wd = isoWeekday(date);
   const rows: DayRow[] = [];
 
-  const weekToday = items.length === 0 ? newestPatterns(patterns, "week").filter((p) => p.weekday === wd) : [];
+  const fromItem = (it: PlanItemRow, source: RowSource): DayRow => ({
+    key: `i:${it.id}`,
+    itemId: it.id,
+    source,
+    starts: hhmm(it.starts),
+    ends: hhmm(it.ends),
+    shift: it.shift,
+    kind: it.kind,
+    kindLabel: PLAN_KIND_LABEL[it.kind],
+    subject: it.subject,
+    content: it.content,
+    goal: goalText(it.goal),
+    slug: it.slug,
+    owner: it.owner,
+    status: it.status,
+    canYield: it.can_yield,
+    templateStarts: null,
+  });
+  const fileItems = items.filter((i) => !isTemplateItem(i.item_id));
+  const savedCells = new Map(items.filter((i) => isTemplateItem(i.item_id)).map((i) => [hhmm(i.starts), i]));
+  const weekToday = fileItems.length === 0 ? newestPatterns(patterns, "week").filter((p) => p.weekday === wd) : [];
   const usingTemplate = weekToday.length > 0;
-  for (const it of items) {
+  for (const it of fileItems) {
     if (extraTwin({ kind: it.kind, starts: hhmm(it.starts), ends: hhmm(it.ends) }, childId, wd, extras)) continue;
-    rows.push({
-      key: `i:${it.id}`,
-      itemId: it.id,
-      source: "item",
-      starts: hhmm(it.starts),
-      ends: hhmm(it.ends),
-      shift: it.shift,
-      kind: it.kind,
-      kindLabel: PLAN_KIND_LABEL[it.kind],
-      subject: it.subject,
-      content: it.content,
-      goal: goalText(it.goal),
-      slug: it.slug,
-      owner: it.owner,
-      status: it.status,
-    });
+    rows.push(fromItem(it, "item"));
   }
   const fromPattern = (p: PlanPatternRow, i: number): DayRow => ({
     key: `${p.pattern}:${p.import_id}:${i}`,
@@ -182,9 +206,14 @@ export function childDay(input: DayInput): ChildDay {
     slug: p.slug ?? (p.pattern === "week" && p.kind === "xuong" ? fallbackSlug : null),
     owner: p.owner,
     status: null,
+    canYield: p.can_yield,
+    templateStarts: p.pattern === "week" && p.kind !== "nghi" ? hhmm(p.starts) : null,
   });
   weekToday.forEach((p, i) => {
-    if (!extraTwin({ kind: p.kind, starts: hhmm(p.starts), ends: hhmm(p.ends) }, childId, wd, extras)) rows.push(fromPattern(p, i));
+    if (extraTwin({ kind: p.kind, starts: hhmm(p.starts), ends: hhmm(p.ends) }, childId, wd, extras)) return;
+    const saved = savedCells.get(hhmm(p.starts));
+    // A cell marked before: the saved item carries the status (and the slug picked then).
+    rows.push(saved ? { ...fromItem(saved, "week"), key: `week:${p.import_id}:${i}` } : fromPattern(p, i));
   });
   newestPatterns(patterns, "repeat")
     .filter((p) => p.weekday === wd && (!p.valid_from || p.valid_from <= date) && (!p.valid_until || date <= p.valid_until))
@@ -214,6 +243,8 @@ export function childDay(input: DayInput): ChildDay {
           slug: null,
           owner: "con",
           status: null,
+          canYield: false,
+          templateStarts: null,
         }),
       );
   }
@@ -226,6 +257,7 @@ export function childDay(input: DayInput): ChildDay {
     .filter((h) => h.child_id === childId && (h.due_date === date || h.due_date === tomorrow))
     .sort((a, b) => (a.due_date < b.due_date ? -1 : a.due_date > b.due_date ? 1 : 0))
     .map((h) => ({
+      alert: nowMin !== undefined && nowMin >= ENGLISH_ALERT_MIN && h.due_date === tomorrow && englishTomorrow && isEnglish(h.subject),
       key: `hw:${h.id}`,
       tag: "Bài cô giao" as const,
       meta: `${h.subject} · hạn ${h.due_date === date ? "hôm nay" : "mai"}`,
@@ -250,11 +282,37 @@ export function childDay(input: DayInput): ChildDay {
       status: d.status,
       owner: d.owner,
       slug: d.slug,
+      alert: false,
     });
   }
 
-  const trackedRows = rows.filter((r) => r.itemId && r.kind !== "nghi");
+  const trackedRows = rows.filter((r) => (r.itemId || r.templateStarts) && r.kind !== "nghi");
   return { childId, rows, top, usingTemplate, done: trackedRows.filter((r) => r.status === "xong").length, tracked: trackedRows.length };
+}
+
+/** How late the previous row must run before a yield is suggested (P2, parent decision 14/12/2026). */
+export const YIELD_AFTER_MIN = 5;
+
+/**
+ * "Nhường, dời sang mai" (P2): rows that may give way because the row before them ran late. A row
+ * qualifies when it is a Xưởng row (or marked co_the_nhuong), not started (chưa làm), not over yet,
+ * and the nearest earlier markable row of the child is not done YIELD_AFTER_MIN minutes after its end.
+ * Only a suggestion: the parent taps to move it; nothing moves by itself.
+ */
+export function yieldHints(rows: readonly DayRow[], statusOf: (r: DayRow) => PlanStatus | null, nowMin: number): Map<string, number> {
+  const out = new Map<string, number>();
+  const markable = rows.filter((r) => (r.itemId || r.templateStarts) && r.kind !== "nghi");
+  for (const r of markable) {
+    if (!(r.kind === "xuong" || r.canYield)) continue;
+    if ((statusOf(r) ?? "chua") !== "chua" || nowMin >= toMin(r.ends)) continue;
+    const before = markable.filter((p) => p !== r && toMin(p.ends) <= toMin(r.starts) + YIELD_AFTER_MIN && toMin(p.starts) < toMin(r.starts));
+    const prev = before.sort((a, b) => toMin(b.ends) - toMin(a.ends))[0];
+    if (!prev) continue;
+    const late = nowMin - toMin(prev.ends);
+    const prevStatus = statusOf(prev) ?? "chua";
+    if (late >= YIELD_AFTER_MIN && (prevStatus === "chua" || prevStatus === "dang")) out.set(r.key, late);
+  }
+  return out;
 }
 
 export interface NowView {

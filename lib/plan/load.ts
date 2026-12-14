@@ -5,8 +5,8 @@ import { loadExtras } from "@/lib/schedule/load";
 import { addDays } from "@/lib/time";
 import { DEFERRED_DAYS, childDay, type ChildDay, type HomeworkRow, type PlanItemRow, type PlanPatternRow } from "./day";
 
-const ITEM_COLS = "id, child_id, local_date, shift, starts, ends, kind, subject, content, goal, slug, owner, status";
-const PATTERN_COLS = "import_id, child_id, pattern, weekday, shift, starts, ends, kind, subject, content, goal, slug, owner, valid_from, valid_until, created_at";
+const ITEM_COLS = "id, item_id, child_id, local_date, shift, starts, ends, kind, subject, content, goal, slug, owner, can_yield, status";
+const PATTERN_COLS = "import_id, child_id, pattern, weekday, shift, starts, ends, kind, subject, content, goal, slug, owner, can_yield, valid_from, valid_until, created_at";
 
 export interface PlanDays {
   days: ChildDay[];
@@ -35,7 +35,7 @@ async function fallbackSlugs(db: SupabaseClient, childIds: readonly string[], da
  * One day of the evening plan for some children, with the CALLER's session: a parent reads the
  * family, a child only own rows (RLS, SQL 0038). Read errors give an empty plan (display only).
  */
-export async function loadPlanDays(db: SupabaseClient, childIds: readonly string[], date: string): Promise<PlanDays> {
+export async function loadPlanDays(db: SupabaseClient, childIds: readonly string[], date: string, nowMin?: number): Promise<PlanDays> {
   const empty: PlanDays = { days: [], lastDate: null, hasPlan: false };
   if (childIds.length === 0) return empty;
   const ids = [...childIds];
@@ -44,7 +44,8 @@ export async function loadPlanDays(db: SupabaseClient, childIds: readonly string
       db.from("plan_items").select(ITEM_COLS).in("child_id", ids).eq("local_date", date).order("starts"),
       db.from("plan_items").select(ITEM_COLS).in("child_id", ids).eq("status", "doi").gte("local_date", addDays(date, -DEFERRED_DAYS)).lt("local_date", date),
       db.from("plan_patterns").select(PATTERN_COLS).in("child_id", ids).order("created_at", { ascending: false }).limit(2000),
-      db.from("plan_items").select("local_date").in("child_id", ids).order("local_date", { ascending: false }).limit(1),
+      // The plan's end: dated items of a file, not cells saved from the week template.
+      db.from("plan_items").select("local_date").in("child_id", ids).not("item_id", "like", "mau-%").order("local_date", { ascending: false }).limit(1),
       db
         .from("homework_items")
         .select("id, child_id, subject, due_date, note")
@@ -78,6 +79,7 @@ export async function loadPlanDays(db: SupabaseClient, childIds: readonly string
         extras: extras.filter((e) => e.childId === childId),
         homework: homework.filter((h) => h.child_id === childId),
         fallbackSlug: fallback.get(childId) ?? null,
+        nowMin,
       }),
     );
     return { days, lastDate, hasPlan };
