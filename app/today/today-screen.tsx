@@ -409,7 +409,6 @@ export function TodayScreen({
 
         {tab === "hom-nay" && (
           <>
-            {planCard}
             {view.weekly && (
               <WeeklyReviewCard
                 key={view.weekly.stats.weekStart}
@@ -550,6 +549,8 @@ export function TodayScreen({
             </section>
             {/* H2b: Bàn làm việc band (family switch in Luật trong nhà); display only. */}
             {!studyFocus && <DeskBand s={s} color={color} />}
+            {/* 14/12/2026: lịch "Hôm nay của cả nhà", the child's own column (display only). */}
+            {!studyFocus && planCard}
             <StudyCorner
               s={s}
               view={view}
