@@ -48,7 +48,7 @@ export function PlanCard({ nowMs, color }: { nowMs: number; color: string }) {
         <span className="text-lg font-extrabold">{cur ? cur.content : view.next ? `Tiếp theo lúc ${view.next.row.starts}: ${view.next.row.content}` : "Hết việc theo lịch hôm nay"}</span>
         {cur?.goal && <span className="text-sm">Đích: {cur.goal}</span>}
       </div>
-      <PlanColumns columns={[{ childId: plan.day.childId, name: "", color, day: plan.day }]} viewer="child" nowRowKeys={cur ? [cur.key] : []} />
+      <PlanColumns columns={[{ childId: plan.day.childId, name: "", color, day: plan.day }]} viewer="child" nowRowKeys={cur ? [cur.key] : []} date={plan.date} nowMin={toMin(vnClock(nowMs))} />
       <p className="text-xs text-ink/60">Lịch chỉ để con biết việc theo giờ, không đổi khóa/mở máy.</p>
     </section>
   );

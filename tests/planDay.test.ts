@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { childDay, endingSoon, newestPatterns, nowView, templateNote, type PlanItemRow, type PlanPatternRow } from "@/lib/plan/day";
+import { childDay, endingSoon, isTemplateItem, newestPatterns, nowView, templateItemId, templateNote, yieldHints, type PlanItemRow, type PlanPatternRow, type PlanStatus } from "@/lib/plan/day";
 import type { ExtraClass } from "@/lib/schedule/rules";
 
 // 2026-12-18 is a Friday (weekday 5); 2026-12-19 a Saturday (6).
@@ -8,6 +8,8 @@ const C = "child-a";
 
 const item = (patch: Partial<PlanItemRow>): PlanItemRow => ({
   id: "i1",
+  item_id: `file-${patch.id ?? "i1"}`,
+  can_yield: false,
   child_id: C,
   local_date: DATE,
   shift: 1,
@@ -36,6 +38,7 @@ const pattern = (patch: Partial<PlanPatternRow>): PlanPatternRow => ({
   goal: { questions: 15 },
   slug: null,
   owner: "con",
+  can_yield: false,
   valid_from: null,
   valid_until: null,
   created_at: "2026-12-14T10:00:00Z",
@@ -152,5 +155,53 @@ describe("nowView / notes", () => {
     const rows = [pattern({ import_id: "a", created_at: "2026-12-01" }), pattern({ import_id: "b", created_at: "2026-12-10" }), pattern({ import_id: "c", pattern: "repeat", created_at: "2026-12-12" })];
     expect(newestPatterns(rows, "week").map((r) => r.import_id)).toEqual(["b"]);
     expect(newestPatterns(rows, "repeat").map((r) => r.import_id)).toEqual(["c"]);
+  });
+});
+
+describe("P2: template cells, yield hints, English alert", () => {
+  it("a saved template cell replaces its cell and keeps the template (not a 'real' day)", () => {
+    const saved = item({ id: "s1", item_id: templateItemId(DATE, C, "19:30"), kind: "xuong", owner: "con", status: "xong" });
+    const d = childDay({ ...base, items: [saved], patterns: [pattern({}), pattern({ starts: "20:10", ends: "20:50" })] });
+    expect(d.usingTemplate).toBe(true);
+    expect(d.rows.map((r) => [r.starts, r.itemId, r.status, r.templateStarts])).toEqual([
+      ["19:30", "s1", "xong", null],
+      ["20:10", null, null, "20:10"],
+    ]);
+    expect([d.done, d.tracked]).toEqual([1, 2]);
+  });
+
+  it("templateItemId is stable per date, child and start", () => {
+    expect(templateItemId("2026-12-18", "abc", "19:30")).toBe("mau-2026-12-18-abc-1930");
+    expect(isTemplateItem("mau-2026-12-18-abc-1930")).toBe(true);
+    expect(isTemplateItem("2026-12-18-a-ca1")).toBe(false);
+  });
+
+  it("yieldHints: a Xưởng row not started, after a row still open ≥ 5′ past its end", () => {
+    const d = childDay({
+      ...base,
+      items: [
+        item({ id: "a" }),
+        item({ id: "b", shift: 2, starts: "20:10", ends: "20:50", kind: "xuong", owner: "con" }),
+        item({ id: "c", shift: 3, starts: "20:50", ends: "21:30", kind: "de", owner: "con" }),
+      ],
+    });
+    const st = (r: { status: PlanStatus | null }) => r.status;
+    const at = (h: number, m: number) => [...yieldHints(d.rows, st, h * 60 + m)];
+    expect(at(20, 12)).toEqual([]); // only 2′ late
+    expect(at(20, 22)).toEqual([["i:b", 12]]);
+    expect(at(20, 50)).toEqual([]); // the Xưởng row is over; "Đề" never yields
+    const doneBefore = (r: { itemId: string | null; status: PlanStatus | null }) => (r.itemId === "a" ? "xong" : r.status);
+    expect([...yieldHints(d.rows, doneBefore, 20 * 60 + 22)]).toEqual([]);
+  });
+
+  it("English homework for tomorrow's class turns red from 21:00", () => {
+    const input = {
+      ...base,
+      extras: [extra({ subject: "Tiếng Anh", sessions: [{ day: 6, start: "09:00", end: "10:30" }] })],
+      homework: [{ id: "h", child_id: C, subject: "Anh", due_date: "2026-12-19", note: null }],
+    };
+    expect(childDay({ ...input, nowMin: 20 * 60 + 59 }).top[0]?.alert).toBe(false);
+    expect(childDay({ ...input, nowMin: 21 * 60 }).top[0]?.alert).toBe(true);
+    expect(childDay(input).top[0]?.alert).toBe(false);
   });
 });

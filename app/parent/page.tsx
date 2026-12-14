@@ -12,6 +12,7 @@ import { suggestionText, TRUST_DISMISSED, TRUST_SET, trustSuggestion, weekStartI
 import { localDate } from "@/lib/time";
 import { dayMonth, freeMeter, freeMeterParentLine, longDate, vnTime } from "@/lib/today/view";
 import { loadPlanDays } from "@/lib/plan/load";
+import { toMin } from "@/lib/plan/day";
 import { OverrideSheet } from "./override-sheet";
 import { PlanToday } from "./plan-today";
 import { ParentHeader } from "./parent-header";
@@ -69,7 +70,7 @@ export default async function ParentHome() {
     // 21/11/2026: "Chuẩn bị cho ngày mai" (the child ticks, the parents see it).
     loadPrepLines(db, children.map((c) => c.id), today, now),
     // 14/12/2026: the evening plan from Xưởng ôn tập (display only).
-    loadPlanDays(db, children.map((c) => c.id), today),
+    loadPlanDays(db, children.map((c) => c.id), today, toMin(vnTime(now.toISOString()))),
   ]);
   // L-3: one line per child about the learning apps (the tutor's own numbers; links to Ngày của con).
   const learningLine = (childId: string) => homeLine(buildLearningTiles(childId, today, learning.cards, learning.attention, learning.pendingRules, false));
@@ -86,7 +87,12 @@ export default async function ParentHome() {
   const awaiting = kids.reduce((n, k) => n + (k.overview?.awaiting ?? 0), 0);
   const overdue = kids.reduce((n, k) => n + (k.overview?.overdue.length ?? 0), 0);
   const askers = kids.filter((k) => (k.overview?.asked ?? 0) > 0);
+  // Evening plan P2 (14/12/2026): from 21:00, English homework for tomorrow's English class still open.
+  const englishLate = children.filter((c) => plan.days.some((d) => d.childId === c.id && d.top.some((t) => t.alert)));
   const todo = [
+    englishLate.length
+      ? { href: "/parent#lich-toi", text: `${englishLate.map((c) => c.display_name).join(", ")}: bài Anh cho mai chưa xong`, badge: "Sau 21:00" }
+      : null,
     askers.length
       ? {
           href: "/parent/requests#nho-xem",

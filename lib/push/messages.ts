@@ -178,3 +178,17 @@ export function tutorCostMessage(a: { kind: TutorCostKind; forecastUsd?: number 
   }
   return { title: "Gia sư AI: tốc độ chi đang vượt trần", body: `Dự báo ~${Math.round(a.forecastUsd ?? 0)} USD tháng này (trần 50) · chưa chặn gì`, url, tag };
 }
+
+/**
+ * P2 of the evening plan (parent decision 14/12/2026): from 21:00, English homework due tomorrow
+ * (tomorrow has an English class) is still open. Names only, never the homework note.
+ */
+export function planEnglishMessage(childNames: readonly string[]): PushMessage | null {
+  if (childNames.length === 0) return null;
+  return {
+    title: `Bài Anh cho mai chưa xong: ${childNames.join(", ")}`,
+    body: "Mai có lớp Anh · chạm để xem lịch tối",
+    url: "/parent#lich-toi",
+    tag: "plan-english",
+  };
+}
