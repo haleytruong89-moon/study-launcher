@@ -36,9 +36,12 @@ function planFile(content: string) {
 test("Nhập lịch Xưởng: preview, pick children, save; a re-upload keeps 'xong'", async ({ page }) => {
   await cleanup();
   const db = admin();
+  // The e2e family may have one child only: then both keys of the file are that child.
   const { data: kids } = await db.from("profiles").select("id, display_name").eq("role", "child").order("created_at").limit(2);
-  expect((kids ?? []).length).toBe(2);
-  const [a, b] = kids as { id: string; display_name: string }[];
+  const list = (kids ?? []) as { id: string; display_name: string }[];
+  expect(list.length).toBeGreaterThan(0);
+  const a = list[0]!;
+  const b = list[1] ?? a;
   try {
     await login(page, env.parentEmail, env.parentPassword);
     await page.goto("/parent/timetable");
@@ -52,16 +55,16 @@ test("Nhập lịch Xưởng: preview, pick children, save; a re-upload keeps 'x
     await expect(save).toBeDisabled();
 
     const selects = page.getByRole("combobox");
-    await selects.nth(0).selectOption(a!.id);
-    await selects.nth(1).selectOption(b!.id);
+    await selects.nth(0).selectOption(a.id);
+    await selects.nth(1).selectOption(b.id);
     await expect(save).toBeEnabled({ timeout: 15_000 });
     await save.click();
     await expect(page.getByRole("status")).toContainText("2 mục mới", { timeout: 15_000 });
 
     const { data: rows } = await db.from("plan_items").select("item_id, child_id, slug, status").like("item_id", "e2e-%").order("item_id");
     expect(rows).toEqual([
-      { item_id: "e2e-1", child_id: a!.id, slug: null, status: "chua" },
-      { item_id: "e2e-2", child_id: b!.id, slug: null, status: "chua" },
+      { item_id: "e2e-1", child_id: a.id, slug: null, status: "chua" },
+      { item_id: "e2e-2", child_id: b.id, slug: null, status: "chua" },
     ]);
 
     // Mark one done, then upload an edited file: content changes, the mark stays; keys are remembered.
