@@ -8,6 +8,8 @@ import { vnTime } from "@/lib/today/view";
 import { ParentHeader } from "../parent-header";
 import { templateName } from "@/lib/parent/overview";
 import { reportMinutes, reportRange } from "@/lib/today/report";
+import { isWaitingPhoto, photoDayLabel, photoSince } from "@/lib/parent/inbox";
+import { RunCard, type RunRow } from "../review/run-card";
 import { ConfirmButtons } from "./confirm-buttons";
 import { ReportButtons } from "./report-buttons";
 import { AutoRefresh, DecisionButtons } from "./request-buttons";
@@ -32,7 +34,11 @@ interface Req {
   decided_at: string | null;
 }
 
-/** "Xin mở" (S3d): the children's requests to open a blocked site. Refreshes every 30 s. */
+/**
+ * "Duyệt" (S3d "Xin mở", then "Con nhờ"; parent UI audit batch 2, 13/12/2026): everything the
+ * children wait for in one place — asks to look in person, photos not marked yet (today and
+ * yesterday), forgotten Bắt đầu, sites to open, own notes. Refreshes every 30 s.
+ */
 export default async function RequestsPage() {
   const { db } = await requireParentPage();
   const children = await loadChildren(db);
@@ -72,11 +78,29 @@ export default async function RequestsPage() {
     .eq("local_date", localDate(new Date()))
     .eq("status", "pending")
     .order("requested_at");
+  // Photos not marked yet (today and yesterday): Đạt / Chưa đạt right here, as on "Ngày của con".
+  const today = localDate(new Date());
+  const photoQuery = await db
+    .from("task_runs")
+    .select("id, child_id, local_date, source, template_id, started_at, done_at, proof_paths, parent_verdict, task_templates(title, subject, part), homework_items(subject, note, due_date)")
+    .gte("local_date", photoSince(today))
+    .not("done_at", "is", null)
+    .is("parent_verdict", null)
+    .neq("proof_paths", "{}")
+    .order("done_at")
+    .limit(30);
+  const photoRuns = ((photoQuery.data ?? []) as unknown as RunRow[]).filter((r) => isWaitingPhoto(r, photoSince(today)));
+  const signed = new Map<string, string>();
+  const photoPaths = photoRuns.flatMap((r) => r.proof_paths);
+  if (photoPaths.length > 0) {
+    const { data: urls } = await db.storage.from("proofs").createSignedUrls(photoPaths, 60 * 60);
+    for (const u of urls ?? []) if (u.path && u.signedUrl) signed.set(u.path, u.signedUrl);
+  }
   const reportRows = (reports.error ? [] : (reports.data ?? [])) as unknown as { id: string; child_id: string; started_at: string; ended_at: string; requested_at: string; task_templates: { title: string; subject: string | null } | null }[];
 
   return (
     <>
-      <ParentHeader title="Con nhờ bố mẹ" current="/parent/requests" />
+      <ParentHeader title="Cần bố mẹ duyệt" current="/parent/requests" />
       <AutoRefresh seconds={30} />
       <main className="mx-auto flex max-w-lg lg:max-w-3xl lg:px-8 flex-col gap-6 px-4 py-6">
         {ownNotes.length > 0 && (
@@ -121,6 +145,26 @@ export default async function RequestsPage() {
             })}
           </section>
         )}
+        {photoRuns.length > 0 && (
+          <section id="anh-cho-xem" aria-labelledby="photo-h" className="flex scroll-mt-4 flex-col gap-3">
+            <h2 id="photo-h" className="text-xs font-extrabold tracking-wider text-ink/70 uppercase">
+              Ảnh chờ xem ({photoRuns.length})
+            </h2>
+            <p className="text-sm text-ink/70">“Chưa đạt” chỉ để ghi nhận và nói chuyện lại với con, không lấy lại giờ tự do. Ảnh cũ hơn xem ở Ngày của con.</p>
+            <ul className="flex flex-col gap-2">
+              {photoRuns.map((r) => (
+                <RunCard
+                  key={r.id}
+                  run={r}
+                  signed={signed}
+                  photoNote={{ expired: false }}
+                  big
+                  who={{ name: kid(r.child_id)?.display_name ?? "Con", color: kid(r.child_id)?.color ?? "#999", day: photoDayLabel(r.local_date, today) }}
+                />
+              ))}
+            </ul>
+          </section>
+        )}
         {reportRows.length > 0 && (
           <section id="quen-bam" aria-labelledby="report-h" className="flex scroll-mt-4 flex-col gap-3">
             <h2 id="report-h" className="text-xs font-extrabold tracking-wider text-ink/70 uppercase">
@@ -148,7 +192,7 @@ export default async function RequestsPage() {
             })}
           </section>
         )}
-        {(askRows.length > 0 || reportRows.length > 0) && <h2 className="text-xs font-extrabold tracking-wider text-ink/70 uppercase">Xin mở trang</h2>}
+        {(askRows.length > 0 || photoRuns.length > 0 || reportRows.length > 0) && <h2 className="text-xs font-extrabold tracking-wider text-ink/70 uppercase">Xin mở trang</h2>}
         {pending.length === 0 && <p className="text-sm text-ink/70">Không có yêu cầu mở trang nào đang chờ.</p>}
         {pending.map((r) => (
           <section key={r.id} aria-label={`Yêu cầu ${r.domain}`} className="flex flex-col gap-3 rounded-2xl border-2 border-accent bg-white p-4">
