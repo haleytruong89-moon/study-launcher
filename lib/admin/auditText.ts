@@ -84,6 +84,7 @@ export const ACTION_GROUP: Readonly<Record<string, AuditGroup>> = {
   "study_app.create": "settings",
   "study_app.replace": "settings",
   "study_app.update": "settings",
+  "plan.import": "settings",
   "child.create": "settings",
   "child.update": "settings",
   "photos.cleanup": "settings",
@@ -343,6 +344,10 @@ export function auditText(entry: AuditEntry, names: Names): { text: string; grou
       return say(`Thay tệp app ôn tập${quoted(short(p.title, 40))}`);
     case "study_app.update":
       return say(p.active === false ? "Tắt một app ôn tập" : p.active === true ? "Bật một app ôn tập" : "Sửa một app ôn tập");
+    case "plan.import": {
+      const range = dm(p.from) && dm(p.to) ? ` ${dm(p.from)} – ${dm(p.to)}` : "";
+      return say(`Nhập lịch Xưởng${range} (${num(p.inserted) ?? 0} mục mới, ${num(p.updated) ?? 0} mục cập nhật)`);
+    }
     case "child.create":
       return say(`Tạo tài khoản cho ${short(p.display_name, 40) ?? kid}`);
     case "child.update":

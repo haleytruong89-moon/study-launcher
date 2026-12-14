@@ -23,6 +23,8 @@ create or replace function auth.uid() returns uuid
 language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;
+-- Supabase lets API roles look up auth.uid() (needed when plpgsql resolves it at run time).
+grant usage on schema auth to anon, authenticated, service_role;
 
 create schema if not exists storage;
 create table if not exists storage.buckets (
