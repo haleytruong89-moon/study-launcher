@@ -34,7 +34,7 @@ test("L-5: Tổng kết tuần shows each child's week and a suggestion drawn fr
   try {
     await login(page, env.parentEmail, env.parentPassword);
     await page.goto("/parent/more");
-    await page.getByRole("link", { name: /Tổng kết tuần/ }).click();
+    await page.getByRole("main").getByRole("link", { name: /Tổng kết tuần/ }).click();
     await page.waitForURL(/\/parent\/week/);
     await expect(page.getByRole("heading", { level: 1, name: /^Tuần \d{2}\/\d{2} – \d{2}\/\d{2}$/ })).toBeVisible();
 

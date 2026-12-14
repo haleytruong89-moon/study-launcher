@@ -64,8 +64,8 @@ export default async function LogPage({ searchParams }: { searchParams: Promise<
 
   return (
     <>
-      <ParentHeader title="Nhật ký" current="/parent/log" />
-      <main className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-4">
+      <ParentHeader title="Lịch sử thao tác" current="/parent/log" />
+      <main className="mx-auto flex max-w-lg lg:max-w-3xl lg:px-8 flex-col gap-4 px-4 py-4">
         <p className="text-sm text-ink/75">Những gì đã đổi trong nhà: mở/khóa máy, giao bài, xin mở trang, chế độ Tin tưởng… Mới nhất ở trên.</p>
 
         <form method="get" action="/parent/log" className="grid grid-cols-2 gap-2 rounded-2xl bg-white p-3">

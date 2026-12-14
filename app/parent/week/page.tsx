@@ -28,7 +28,7 @@ export default async function WeekPage({ searchParams }: { searchParams: Promise
   return (
     <>
       <ParentHeader title="Tổng kết tuần" current="/parent/week" />
-      <main className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-6">
+      <main className="mx-auto flex max-w-lg lg:max-w-3xl lg:px-8 flex-col gap-4 px-4 py-6">
         <nav aria-label="Chọn tuần" className="flex items-center justify-between gap-2">
           <Link href={`/parent/week?tuan=${prevWeek(week)}`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-white font-bold" aria-label="Tuần trước">
             ‹

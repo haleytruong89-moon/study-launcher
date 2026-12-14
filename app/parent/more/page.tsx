@@ -17,7 +17,7 @@ export default async function MorePage() {
   return (
     <>
       <ParentHeader title="Thêm" current="/parent/more" />
-      <main className="mx-auto flex max-w-lg flex-col gap-6 px-4 py-6">
+      <main className="mx-auto flex max-w-lg lg:max-w-3xl lg:px-8 flex-col gap-6 px-4 py-6">
         {groups.map((g) => (
           <section key={g.title} aria-labelledby={`more-${g.title}`} className="flex flex-col gap-2">
             <h2 id={`more-${g.title}`} className="px-1 text-xs font-extrabold tracking-wider text-ink/70 uppercase">

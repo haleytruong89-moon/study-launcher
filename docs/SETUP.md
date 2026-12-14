@@ -263,6 +263,8 @@ Mỗi lát Launcher cần phụ huynh ~20–30 phút: đọc PR, thử preview, 
 
 Bản sao lưu nằm ở GitHub → tab **Actions** → workflow *Weekly database backup* → lần chạy gần nhất → mục **Artifacts** → `db-backup-encrypted` (giữ 30 ngày). Ảnh trong kho ảnh **không** có trong bản này.
 
+> Từ 12/12/2026: `public.dump` chứa cả schema `tutor` (gia sư AI) và `ale` (nền tảng học, khi đã có), vì `public.learning_cards` đọc view của `tutor` nên phải khôi phục chung. Thiếu secret A9 thì workflow sao lưu **báo đỏ** (trước đây báo xanh dù không sao lưu gì).
+
 > Đã diễn tập trên Postgres tạm trong máy; **chưa thử trên Supabase thật**. Đầu pilot, nhờ Claude làm một buổi diễn tập khôi phục trên một project Supabase thử trước khi cần dùng thật.
 
 Cách khôi phục (Claude làm giúp, cần máy có `psql` + `pg_restore` bản 17):

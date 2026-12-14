@@ -36,7 +36,7 @@ export default async function FeedbackPage() {
   return (
     <>
       <ParentHeader title="Góp ý của con" current="/parent/feedback" />
-      <main className="mx-auto flex max-w-lg flex-col gap-4 px-4 py-6">
+      <main className="mx-auto flex max-w-lg lg:max-w-3xl lg:px-8 flex-col gap-4 px-4 py-6">
         <p className="text-sm text-ink/70">
           Con gửi từ nút “💡 Góp ý” ở màn Hôm nay (hoặc “Góp ý cho app” trong Góc bình yên). Con được báo trước là bố mẹ sẽ đọc. Không có thông báo đẩy cho góp ý — bố mẹ xem ở đây.
         </p>

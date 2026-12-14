@@ -63,7 +63,7 @@ export default async function ChildrenPage() {
   return (
     <>
       <ParentHeader title="Các con" current="/parent/children" />
-      <main className="mx-auto flex max-w-lg flex-col gap-8 px-4 py-6">
+      <main className="mx-auto flex max-w-lg lg:max-w-3xl lg:px-8 flex-col gap-8 px-4 py-6">
         <section aria-labelledby="ch-list" className="flex flex-col gap-3">
           <h2 id="ch-list" className="text-lg font-semibold">
             Tài khoản của con

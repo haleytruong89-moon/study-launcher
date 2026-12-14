@@ -65,7 +65,7 @@ export default async function HomeworkPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <ParentHeader title="Bài tập" current="/parent/homework" />
-      <main className="mx-auto flex max-w-lg flex-col gap-5 px-4 py-4 pb-24">
+      <main className="mx-auto flex max-w-lg lg:max-w-3xl lg:px-8 flex-col gap-5 px-4 py-4 pb-24">
         {children.length === 0 ? (
           <p className="text-sm text-ink/70">Hãy tạo tài khoản con ở Thêm › Các con trước.</p>
         ) : (
