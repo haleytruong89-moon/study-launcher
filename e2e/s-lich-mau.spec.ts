@@ -42,8 +42,9 @@ test("Lịch mẫu: parent marks a template cell; yield hint on a late evening",
     await login(page, env.parentEmail, env.parentPassword);
     await page.goto("/parent");
     const block = page.getByRole("region", { name: "Lịch tối của các con" });
-    const meRow = block.getByRole("listitem").filter({ hasText: "E2E mẫu mẹ kèm" });
-    const xuongRow = block.getByRole("listitem").filter({ hasText: "E2E mẫu Xưởng" });
+    // By time: the "Bây giờ" banner also lists what is on now (same content).
+    const meRow = block.getByRole("listitem").filter({ hasText: "00:00–00:02" });
+    const xuongRow = block.getByRole("listitem").filter({ hasText: "00:03–23:59" });
     await expect(meRow).toContainText("lịch mẫu");
 
     // First tap on a template cell saves it as a plan item of today.
