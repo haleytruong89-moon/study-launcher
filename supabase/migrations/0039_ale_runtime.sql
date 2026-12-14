@@ -1,4 +1,4 @@
--- 0038 ALE runtime (ALE-DEV-05): who may do what, which child studies which program, content review
+-- 0039 ALE runtime (ALE-DEV-05): who may do what, which child studies which program, content review
 -- decisions, the child's submitted answers and their checks. Builds on 0036 (catalog).
 --
 -- Decisions (parent, 12/12/2026): parent = owner + reviewer, child = student, granted EXPLICITLY in

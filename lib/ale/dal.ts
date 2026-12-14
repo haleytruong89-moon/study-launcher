@@ -16,7 +16,7 @@ import {
  * ALE data access (ALE-DEV-05). The ONLY place that reads or writes schema `ale`. Every function takes
  * the server-derived actor and scopes each query by family (+ student / program) itself; the browser
  * never names a family or a role. Uses service_role, so the checks here are the authorization; RLS
- * (0036/0038) stays as the second line for anything a browser could read directly.
+ * (0036/0039) stays as the second line for anything a browser could read directly.
  *
  * Needs `ale` in the project's exposed schemas (Supabase > Data API), like `tutor`.
  */

@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { admin, byCall, byPsql, env, login } from "./helpers";
 
 /**
- * Học theo kỹ năng (ALE pilot, SQL 0036 + 0038). A SYNTHETIC catalog (scripts/ale-import fixture, no
+ * Học theo kỹ năng (ALE pilot, SQL 0036 + 0039). A SYNTHETIC catalog (scripts/ale-import fixture, no
  * real content) is imported for the parent's family with the real importer; then:
  * parent turns the engine on → opens a program for the child → approves a skill → the child answers,
  * sees the solution, self-checks → the parent confirms → the child's skill shows 1 confirmed day.

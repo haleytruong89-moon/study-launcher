@@ -1,4 +1,4 @@
--- Test for 0038 (ALE runtime). Runs after rls_ale_test.sql (reuses its synthetic catalog for family a:
+-- Test for 0039 (ALE runtime). Runs after rls_ale_test.sql (reuses its synthetic catalog for family a:
 -- Q1-v01 published in M9-HK1-2026 with criterion R1 max 100) and test_helpers. Prints "ALE RUNTIME OK".
 
 \set ON_ERROR_STOP on
