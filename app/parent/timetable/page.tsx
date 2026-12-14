@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { loadChildren, requireParentPage } from "@/lib/admin/page";
 import { auditText } from "@/lib/admin/auditText";
 import { loadSchedule, loadSlotChoices } from "@/lib/schedule/load";
@@ -41,6 +42,14 @@ export default async function TimetablePage() {
         <p className="text-sm text-ink/75">
           Mỗi con một thời khóa biểu, có <b>ngày áp dụng</b>. Từ 21/11 <b>con tự sửa</b> thời khóa biểu và học thêm ở Góc học tập → Lịch của con → Sửa lịch học; bố mẹ cũng <b>dán được cả danh sách học thêm</b> ở mục của từng con. Mỗi lần con sửa hiện ở mục “Con sửa gần đây” bên dưới, bố mẹ khôi phục được bản trước.
         </p>
+
+        {/* 14/12/2026: the evening plan from Xưởng ôn tập (display only). */}
+        <Link href="/parent/plan" className="flex min-h-13 items-center justify-between gap-2 rounded-2xl bg-white px-4 py-3 font-extrabold">
+          <span>
+            Lịch tối từ Xưởng <span className="font-semibold text-ink/70">· nhập tệp kế hoạch</span>
+          </span>
+          <span aria-hidden>›</span>
+        </Link>
 
         <section aria-label="Con sửa gần đây" className="flex flex-col gap-2 rounded-2xl bg-white p-4">
           <h2 className="text-lg font-extrabold">Con sửa gần đây</h2>

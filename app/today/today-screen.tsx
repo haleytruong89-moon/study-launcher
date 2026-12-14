@@ -33,6 +33,7 @@ import { useServerClock } from "./use-server-clock";
 import { useWeekDays } from "./use-week-days";
 import { useSchoolDay } from "./use-school-day";
 import { AfternoonCard } from "./afternoon-card";
+import { PlanCard } from "./plan-card";
 import { CalendarCard } from "./calendar-card";
 import { classPrep } from "@/lib/schedule/classPrep";
 import { useFastPoll, useTodaySync } from "./use-today-sync";
@@ -455,6 +456,8 @@ export function TodayScreen({
 
             {/* 21/11/2026 (Lát 3): afternoon school, extra classes and free time today. */}
             {school.data?.has && <AfternoonCard plan={school.data.today} extras={school.data.extras ?? []} date={s.localDate} nowMs={nowMs} color={color} />}
+            {/* 14/12/2026: the evening plan from Xưởng ôn tập, own rows only (display only). */}
+            <PlanCard nowMs={nowMs} color={color} />
             {/* 22/11/2026 (parent): the wide week table (lessons, uniform, extra classes, homework due). */}
             <CalendarCard today={s.localDate} color={color} runningKey={null} nowMs={nowMs} />
 

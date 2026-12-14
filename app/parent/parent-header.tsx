@@ -18,6 +18,7 @@ const PAGES = {
   "/parent/requests": "requests",
   "/parent/talk": "requests",
   "/parent/timetable": "calendar",
+  "/parent/plan": "calendar",
   "/parent/more": "more",
   "/parent/week": "more",
   "/parent/children": "more",

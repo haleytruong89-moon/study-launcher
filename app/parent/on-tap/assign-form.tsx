@@ -30,9 +30,54 @@ export function AssignForm({
   childId: string | null;
   today: string;
 }) {
+  const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState<string | null>(null);
+  if (!open)
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="btn self-start bg-accent text-sm text-white"
+      >
+        {saved ? `${saved} · Giao thêm` : "Giao cho con"}
+      </button>
+    );
+  return (
+    <AssignFields
+      appTitle={appTitle}
+      url={url}
+      kids={kids}
+      childId={childId}
+      today={today}
+      onSaved={(m) => {
+        setSaved(m);
+        setOpen(false);
+      }}
+      onCancel={() => setOpen(false)}
+    />
+  );
+}
+
+/** The fields of one assignment (used on App ôn tập and in Giao bài's "+ Giao cho con" sheet). */
+export function AssignFields({
+  appTitle,
+  url,
+  kids,
+  childId,
+  today,
+  onSaved,
+  onCancel,
+}: {
+  appTitle: string;
+  url: string;
+  kids: Kid[];
+  childId: string | null;
+  today: string;
+  onSaved: (message: string) => void;
+  onCancel: () => void;
+}) {
   const router = useRouter();
   const uid = useId();
-  const [open, setOpen] = useState(false);
   const choices = childId ? kids.filter((k) => k.id === childId) : kids;
   const range = defaultRange(today);
   const [v, setV] = useState({
@@ -45,26 +90,19 @@ export function AssignForm({
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState<string | null>(null);
-
-  if (!open)
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="btn self-start bg-accent text-sm text-white"
-      >
-        {saved ? `${saved} · Giao thêm` : "Giao cho con"}
-      </button>
-    );
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
+    // The link must be absolute (the template schema refuses a bare path); without NEXT_PUBLIC_APP_URL
+    // studyAppUrl gives "/on-tap/<slug>", so complete it with this page's own origin.
+    const link = /^https?:\/\//.test(url)
+      ? url
+      : new URL(url, window.location.origin).href;
     const c = {
       childId: v.childId,
       appTitle,
-      url,
+      url: link,
       from: v.from,
       until: v.until,
       weekdays: v.weekdays,
@@ -77,10 +115,9 @@ export function AssignForm({
     const err = await sendJson("POST", "/api/admin/templates", assignBody(c));
     setBusy(false);
     if (err) return setError(err);
-    setSaved(
+    onSaved(
       `Đã giao cho ${kids.find((k) => k.id === v.childId)?.name ?? "con"} ✓`,
     );
-    setOpen(false);
     router.refresh();
   }
 
@@ -199,7 +236,7 @@ export function AssignForm({
         </button>
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          onClick={onCancel}
           className="btn border border-ink/20 bg-white text-sm"
         >
           Thôi

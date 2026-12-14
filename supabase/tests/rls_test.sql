@@ -1764,6 +1764,78 @@ select test_helpers.expect_count('a child cannot change the range (still 20/12)'
   (select count(*) from public.task_templates where id = '30000000-0000-0000-0000-000000000037' and active_until = '2026-12-20'), 1);
 delete from public.task_templates where id = '30000000-0000-0000-0000-000000000037';
 
+-- 0038 Lịch Hôm nay của cả nhà: parents import a plan in one call (plan_import), a re-import
+-- updates content but keeps the status; a child reads only own items/patterns and cannot write.
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+insert into public.plan_child_keys (family_id, key, child_id) values
+  ('10000000-0000-0000-0000-00000000000a', 'con-a', '00000000-0000-0000-0000-0000000000c1'),
+  ('10000000-0000-0000-0000-00000000000a', 'con-b', '00000000-0000-0000-0000-0000000000c2');
+select test_helpers.expect_count('plan: parentA saved 2 child keys', (select count(*) from public.plan_child_keys), 2);
+select public.plan_import(
+  '{"source":"xuong","from_date":"2026-12-14","to_date":"2026-12-24","mistakes":[{"id":"m1"}]}'::jsonb,
+  '[{"child_id":"00000000-0000-0000-0000-0000000000c1","pattern":"repeat","pattern_key":"r1","weekday":2,"starts":"20:30","ends":"22:00","kind":"online","content":"Lớp online"},
+    {"child_id":"00000000-0000-0000-0000-0000000000c2","pattern":"week","weekday":1,"shift":1,"starts":"19:30","ends":"20:10","kind":"xuong","content":"Gói gần nhất"}]'::jsonb,
+  '[{"item_id":"d1-a-ca1","child_id":"00000000-0000-0000-0000-0000000000c1","local_date":"2026-12-14","shift":1,"starts":"19:30","ends":"20:10","kind":"me","content":"v1","owner":"me"},
+    {"item_id":"d1-b-ca1","child_id":"00000000-0000-0000-0000-0000000000c2","local_date":"2026-12-14","shift":1,"starts":"19:30","ends":"20:10","kind":"xuong","content":"v1","slug":"hk1-khtn-6","can_yield":true}]'::jsonb);
+select test_helpers.expect_count('plan: 2 items after the first import', (select count(*) from public.plan_items), 2);
+update public.plan_items set status = 'xong', status_by = auth.uid(), status_at = now() where item_id = 'd1-a-ca1';
+select test_helpers.expect_count('plan: re-import reports 1 new + 1 updated',
+  (select count(*) from (select public.plan_import(
+    '{"from_date":"2026-12-14","to_date":"2026-12-24"}'::jsonb, '[]'::jsonb,
+    '[{"item_id":"d1-a-ca1","child_id":"00000000-0000-0000-0000-0000000000c1","local_date":"2026-12-14","starts":"19:30","ends":"20:15","kind":"me","content":"v2","owner":"me"},
+      {"item_id":"d2-a-ca1","child_id":"00000000-0000-0000-0000-0000000000c1","local_date":"2026-12-15","starts":"19:30","ends":"20:10","kind":"de","content":"v1"}]'::jsonb) as r) x
+   where (r->>'inserted')::int = 1 and (r->>'updated')::int = 1), 1);
+select test_helpers.expect_count('plan: re-import updated content and kept "xong"',
+  (select count(*) from public.plan_items where item_id = 'd1-a-ca1' and content = 'v2' and ends = '20:15' and status = 'xong'), 1);
+select test_helpers.expect_count('plan: 2 imports kept', (select count(*) from public.plan_imports), 2);
+do $$
+begin
+  perform public.plan_import('{"from_date":"2026-12-14","to_date":"2026-12-24"}'::jsonb, '[]'::jsonb,
+    '[{"item_id":"x","child_id":"00000000-0000-0000-0000-0000000000d1","local_date":"2026-12-14","starts":"19:30","ends":"20:10","kind":"me"}]'::jsonb);
+  raise exception 'FAIL: a plan item for a child of another family was accepted';
+exception when foreign_key_violation then raise notice 'ok: a plan item belongs to a child of the family';
+end $$;
+do $$
+begin
+  perform public.plan_import('{"from_date":"2026-12-14","to_date":"2026-12-24"}'::jsonb, '[]'::jsonb,
+    '[{"item_id":"y","child_id":"00000000-0000-0000-0000-0000000000c1","local_date":"2026-12-14","starts":"20:10","ends":"19:30","kind":"me"}]'::jsonb);
+  raise exception 'FAIL: an item ending before it starts was accepted';
+exception when check_violation then raise notice 'ok: a plan item ends after it starts';
+end $$;
+do $$
+begin
+  update public.plan_items set status = 'bo' where item_id = 'd2-a-ca1';
+  raise exception 'FAIL: an unknown status was accepted';
+exception when check_violation then raise notice 'ok: plan status is chua/dang/xong/doi';
+end $$;
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c1', false);
+select test_helpers.expect_count('plan: child 1 sees only own items (2)', (select count(*) from public.plan_items), 2);
+select test_helpers.expect_count('plan: child 1 sees only own patterns (1)', (select count(*) from public.plan_patterns), 1);
+select test_helpers.expect_count('plan: a child sees no import row', (select count(*) from public.plan_imports), 0);
+select test_helpers.expect_count('plan: a child sees no child keys', (select count(*) from public.plan_child_keys), 0);
+update public.plan_items set status = 'xong' where item_id = 'd2-a-ca1';
+do $$
+begin
+  perform public.plan_import('{"from_date":"2026-12-14","to_date":"2026-12-24"}'::jsonb, '[]'::jsonb, '[]'::jsonb);
+  raise exception 'FAIL: a child imported a plan';
+exception when insufficient_privilege then raise notice 'ok: a child cannot import a plan';
+end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000c2', false);
+select test_helpers.expect_count('plan: child 2 sees only own item (1)', (select count(*) from public.plan_items), 1);
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b1', false);
+select test_helpers.expect_count('plan: parentB sees no family A item', (select count(*) from public.plan_items), 0);
+select test_helpers.expect_count('plan: parentB sees no family A import', (select count(*) from public.plan_imports), 0);
+reset role;
+select test_helpers.expect_count('plan: a child could not change a status directly',
+  (select count(*) from public.plan_items where item_id = 'd2-a-ca1' and status = 'chua'), 1);
+select test_helpers.expect_count('plan tables have RLS on',
+  (select count(*) from pg_class where oid in ('public.plan_items'::regclass, 'public.plan_imports'::regclass, 'public.plan_patterns'::regclass, 'public.plan_child_keys'::regclass) and relrowsecurity), 4);
+select test_helpers.expect_count('anon cannot read plan items', (select case when has_table_privilege('anon', 'public.plan_items', 'SELECT') then 1 else 0 end), 0);
+select test_helpers.expect_count('authenticated cannot delete plan items', (select case when has_table_privilege('authenticated', 'public.plan_items', 'DELETE') then 1 else 0 end), 0);
+
 reset role;
 drop schema test_helpers cascade;
 \echo RLS OK
