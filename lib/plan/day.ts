@@ -294,20 +294,22 @@ export function childDay(input: DayInput): ChildDay {
 export const YIELD_AFTER_MIN = 5;
 
 /**
- * "Nhường, dời sang mai" (P2): rows that may give way because the row before them ran late. A row
- * qualifies when it is a Xưởng row (or marked co_the_nhuong), not started (chưa làm), not over yet,
- * and the nearest earlier markable row of the child is not done YIELD_AFTER_MIN minutes after its end.
- * Only a suggestion: the parent taps to move it; nothing moves by itself.
+ * "Nhường, dời sang mai" (P2): rows that may give way because the row right before them ran late. A
+ * row qualifies when it is a Xưởng row (or marked co_the_nhuong), not started (chưa làm), not over yet,
+ * and the row just before it (ending at most YIELD_AFTER_MIN minutes before it starts, so it runs into
+ * this row) is markable and still not done YIELD_AFTER_MIN minutes after its end. A morning row left
+ * unmarked does not count for an evening row (fix 15/12/2026). Only a suggestion: the parent taps to
+ * move it; nothing moves by itself.
  */
 export function yieldHints(rows: readonly DayRow[], statusOf: (r: DayRow) => PlanStatus | null, nowMin: number): Map<string, number> {
   const out = new Map<string, number>();
-  const markable = rows.filter((r) => (r.itemId || r.templateStarts) && r.kind !== "nghi");
-  for (const r of markable) {
-    if (!(r.kind === "xuong" || r.canYield)) continue;
+  const markable = (r: DayRow) => (r.itemId !== null || r.templateStarts !== null) && r.kind !== "nghi";
+  for (const r of rows) {
+    if (!markable(r) || !(r.kind === "xuong" || r.canYield)) continue;
     if ((statusOf(r) ?? "chua") !== "chua" || nowMin >= toMin(r.ends)) continue;
-    const before = markable.filter((p) => p !== r && toMin(p.ends) <= toMin(r.starts) + YIELD_AFTER_MIN && toMin(p.starts) < toMin(r.starts));
-    const prev = before.sort((a, b) => toMin(b.ends) - toMin(a.ends))[0];
-    if (!prev) continue;
+    // The row just before: any row (also from Lịch học or a break) that starts earlier, latest end first.
+    const prev = rows.filter((p) => p !== r && toMin(p.starts) < toMin(r.starts)).sort((a, b) => toMin(b.ends) - toMin(a.ends))[0];
+    if (!prev || !markable(prev) || toMin(r.starts) - toMin(prev.ends) > YIELD_AFTER_MIN) continue;
     const late = nowMin - toMin(prev.ends);
     const prevStatus = statusOf(prev) ?? "chua";
     if (late >= YIELD_AFTER_MIN && (prevStatus === "chua" || prevStatus === "dang")) out.set(r.key, late);
