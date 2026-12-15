@@ -6,6 +6,7 @@ import { readAvatar, type StoredLook } from "@/lib/avatarServer";
 import { voiceFor } from "@/lib/binhYen/catalog";
 import { bySettings } from "@/lib/binhYen/session";
 import { requireChild, todayView } from "@/lib/today/service";
+import { readDesk, type DeskData } from "@/lib/desk/deskData";
 import { DEFAULT_TAB, isChildTab } from "@/lib/childTabs";
 import { tutorEnabled, tutorOrigin } from "@/lib/tutor/entry";
 import { ExtensionCheck } from "./extension-check";
@@ -29,8 +30,15 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   let initial = null;
   let byEnabled = false;
   let stored: StoredLook = { avatar: null, pics: {}, icon: null };
+  let desk: DeskData | null = null;
   try {
-    [initial, { enabled: byEnabled }, stored] = await Promise.all([todayView(ctx), bySettings(ctx.familyId), readAvatar(ctx).catch(() => stored)]);
+    // The desk band is read here too, so Góc học tập is drawn whole the first time (15/12/2026).
+    [initial, { enabled: byEnabled }, stored, desk] = await Promise.all([
+      todayView(ctx),
+      bySettings(ctx.familyId),
+      readAvatar(ctx).catch(() => stored),
+      readDesk(ctx).catch(() => null),
+    ]);
   } catch (e) {
     console.error("today page failed", e instanceof Error ? e.message : e);
   }
@@ -55,6 +63,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         initial={initial}
         initialTab={isChildTab(tab) ? tab : DEFAULT_TAB}
         byEnabled={byEnabled}
+        initialDesk={desk}
         tutor={tutorEnabled(tutorOrigin(process.env.TUTOR_APP_ORIGIN), ctx.grade)}
       />
     </>

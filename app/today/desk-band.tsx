@@ -1,36 +1,34 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { DayState } from "@/lib/dayState";
-import { deskTrays, type DeskApp, type DeskTray } from "@/lib/desk/deskView";
+import type { DeskData } from "@/lib/desk/deskData";
+import { deskTrays, type DeskTray } from "@/lib/desk/deskView";
 import { SELF_KINDS, type SelfReport } from "@/lib/desk/selfReport";
-
-type Row = { id: string; time: string; title: string; source: string; minutes: number; label: string; tone: "ok" | "wait" | "no" };
-type Summary = { appMinutes: number; parentMinutes: number; selfMinutes: number; pending: number };
-type Desk = { enabled: false } | { enabled: true; apps: DeskApp[]; summary: Summary | null; rows: Row[] };
 
 const TONE = { ok: "bg-accent/10 text-accent", wait: "bg-amber-100 text-amber-900", no: "bg-red-50 text-red-800" } as const;
 const TRAY_ICON: Record<DeskTray["key"], string> = { school: "📷", tasks: "✅", xuong: "🧪" };
 
 /**
- * H2b "Bàn làm việc" (parent decisions 05/12/2026): a band on top of Góc học tập, shown when the
- * family switch is on (Luật trong nhà). Trays by source with open work only, the Xưởng review
- * apps to open, "Tự ghi việc ngoài app", and today's study log with its labels. Display only:
- * the list, the work panel, lock/unlock below are unchanged.
+ * The desk data of the band, kept by the Today screen (not by the band): the band mounts each time
+ * the child opens Góc học tập, and a fetch on mount drew the page without the band first, then
+ * pushed everything down when it arrived (the "old screen" flashing, 15/12/2026). The page reads
+ * it on the server for the first paint; it is read again when a task is finished (its line
+ * appears in "Hôm nay con đã làm") and after a self-report (`reload`).
  */
-export function DeskBand({ s, color }: { s: DayState; color: string }) {
-  const [desk, setDesk] = useState<Desk | null>(null);
-  const [writing, setWriting] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const doneCount = s.part1.done + s.part2.done;
-
-  // Read on mount, again whenever a task is finished (its line appears in "Hôm nay con đã làm")
-  // and after a self-report (tick).
+export function useDesk(initial: DeskData | null, doneCount: number): { desk: DeskData | null; reload: () => void } {
+  const [desk, setDesk] = useState<DeskData | null>(initial);
   const [tick, setTick] = useState(0);
+  // The server already read it for this render: skip the first read when it did.
+  const skip = useRef(initial !== null);
   useEffect(() => {
+    if (skip.current) {
+      skip.current = false;
+      return;
+    }
     let live = true;
     fetch("/api/desk", { cache: "no-store" })
-      .then((r) => (r.ok ? (r.json() as Promise<Desk>) : null))
+      .then((r) => (r.ok ? (r.json() as Promise<DeskData>) : null))
       .then((d) => {
         if (live && d) setDesk(d);
       })
@@ -39,6 +37,18 @@ export function DeskBand({ s, color }: { s: DayState; color: string }) {
       live = false;
     };
   }, [doneCount, tick]);
+  return { desk, reload: () => setTick((t) => t + 1) };
+}
+
+/**
+ * H2b "Bàn làm việc" (parent decisions 05/12/2026): a band on top of Góc học tập, shown when the
+ * family switch is on (Luật trong nhà). Trays by source with open work only, the Xưởng review
+ * apps to open, "Tự ghi việc ngoài app", and today's study log with its labels. Display only:
+ * the list, the work panel, lock/unlock below are unchanged.
+ */
+export function DeskBand({ s, color, desk, onSaved }: { s: DayState; color: string; desk: DeskData | null; onSaved: () => void }) {
+  const [writing, setWriting] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   if (!desk || !desk.enabled) return null;
   const { trays, empty } = deskTrays(s, desk.apps);
@@ -123,7 +133,7 @@ export function DeskBand({ s, color }: { s: DayState; color: string }) {
             onSaved={() => {
               setWriting(false);
               setSaved(true);
-              setTick((t) => t + 1);
+              onSaved();
             }}
           />
         )}
