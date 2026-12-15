@@ -59,12 +59,6 @@ function rowSub(i: TaskView, ctx: TaskCtx): string {
   return [whereLine(i) || i.note, dueText(i, ctx.today), i.minMinutes > 0 && !i.requiresProof ? `≥ ${i.minMinutes} phút` : null].filter(Boolean).join(" · ");
 }
 
-/** The open row: its work panel says "Đang chờ bố mẹ xem…" itself, so the title line does not repeat it. */
-function rowSubOpen(i: TaskView, ctx: TaskCtx): string {
-  if (i.state === "running" && i.runId && ctx.asked.has(i.runId)) return [whereLine(i) || i.note, dueText(i, ctx.today)].filter(Boolean).join(" · ");
-  return rowSub(i, ctx);
-}
-
 /** ① Làm bài hôm nay → ② Soạn bài ngày mai → ③ Giờ tự do (15/12/2026). Display only. */
 function StepBar({ steps, color }: { steps: StudyStep[]; color: string }) {
   return (
@@ -257,7 +251,7 @@ export function StudyCorner({
                 const selected = current?.key === item.key;
                 const over = drag?.over === item.key;
                 // The open row shows its work panel right under the title (15/12/2026: no separate big panel).
-                const sub = selected ? rowSubOpen(item, ctx) : rowSub(item, ctx);
+                const sub = rowSub(item, ctx);
                 return (
                   <li
                     key={item.key}
