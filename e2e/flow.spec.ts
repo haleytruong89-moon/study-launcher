@@ -453,7 +453,7 @@ test("S2b today: a full day from Part 1 to free time, with the server enforcing 
   await login(page, childEmail, childPassword);
   await expect(page).toHaveURL(/\/today$/);
   // 21/11/2026: the child lands on Góc học tập; Hôm nay is one tap away.
-  await expect(page.getByRole("heading", { name: "Thứ tự hôm nay" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bài hôm nay của con" })).toBeVisible();
   await page.getByRole("navigation", { name: "Các mục của con" }).getByRole("link", { name: "Hôm nay" }).click();
   await expect(page).toHaveURL(/\/today\?tab=hom-nay$/);
   const banner = page.getByRole("region", { name: "Trạng thái hôm nay" });
@@ -487,13 +487,13 @@ test("S2b today: a full day from Part 1 to free time, with the server enforcing 
   await tabs.getByRole("link", { name: "Góc học tập" }).click();
   await expect(page).toHaveURL(/\/today$/);
   await expect(page.getByRole("navigation", { name: "Con đang ở" })).toHaveText(/Góc học tập$/);
-  await expect(page.getByRole("heading", { name: "Thứ tự hôm nay" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bài hôm nay của con" })).toBeVisible();
   // R6c: "Chỉ hiện bài này" (R7a name) shows only the work panel.
   await page.getByRole("button", { name: "Chỉ hiện bài này" }).click();
-  await expect(page.getByRole("heading", { name: "Thứ tự hôm nay" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Bài hôm nay của con" })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Khung làm bài" })).toBeVisible();
   await page.getByRole("button", { name: "Hiện cả danh sách" }).click();
-  await expect(page.getByRole("heading", { name: "Thứ tự hôm nay" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bài hôm nay của con" })).toBeVisible();
   // 21/11/2026: Góc học tập is the home tab (no "← Quay lại"); from another tab it goes back there.
   await expect(page.getByRole("button", { name: "← Quay lại" })).toHaveCount(0);
   await tabs.getByRole("link", { name: "Hôm nay" }).click();
@@ -501,7 +501,7 @@ test("S2b today: a full day from Part 1 to free time, with the server enforcing 
   await page.getByRole("button", { name: "← Quay lại" }).click();
   await expect(page).toHaveURL(/\/today$/);
   await expect(tabs.getByRole("link", { name: "Góc học tập" })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("heading", { name: "Thứ tự hôm nay" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bài hôm nay của con" })).toBeVisible();
 
   // R1 (07/11/2026): skills are open from the start, in parallel with homework.
   // R6c: a row's first button selects it; its buttons are in the work panel ("Khung làm bài").
@@ -892,7 +892,7 @@ test("S2e: the child picks an icon and plans today; the plan only reorders 'Vi�
   await expect.poll(savedOrder).toEqual([keys[1], keys[0]]);
   // R6c: drag ⋮⋮ (mouse here; the same pointer events serve touch and pen) puts Hóa học back on top.
   await expect(page.getByRole("button", { name: "Đưa “Hóa học” xuống" })).toBeEnabled(); // not saving any more
-  const rows = page.getByRole("list", { name: "Thứ tự hôm nay" }).getByRole("listitem");
+  const rows = page.getByRole("list", { name: "Bài hôm nay của con" }).getByRole("listitem");
   await expect(rows.nth(0)).toHaveAccessibleName("Vật lí");
   await expect(rows.nth(1)).toHaveAccessibleName("Hóa học");
   // page.mouse does not scroll: bring both rows into the 720 px viewport first.

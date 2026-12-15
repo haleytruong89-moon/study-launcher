@@ -19,12 +19,15 @@ export function PrepCard({
   color,
   onSaved,
   doneTasks,
+  step,
 }: {
   prep: PrepView;
   color: string;
   onSaved: (ticked: string[], doneAt: string | null) => void;
   /** Keys of today's tasks that are done now (the card's data may be up to 15 minutes old). */
   doneTasks: ReadonlySet<string>;
+  /** "②" in Góc học tập's three steps (15/12/2026). */
+  step?: string;
 }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -59,7 +62,8 @@ export function PrepCard({
     <section aria-label="Chuẩn bị cho ngày mai" className="flex flex-col gap-2.5 rounded-[20px] border border-ink/10 bg-white p-[18px]">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="font-bold">
-          <span aria-hidden>🎒 </span>Chuẩn bị cho {DAY_NAMES[isoWeekday(prep.date)]} {dm(prep.date)}
+          <span aria-hidden>{step ? `${step} ` : "🎒 "}</span>
+          {step ? "Soạn bài cho" : "Chuẩn bị cho"} {DAY_NAMES[isoWeekday(prep.date)]} {dm(prep.date)}
         </h2>
         <span className="text-[13px] font-semibold text-ink/70 tabular-nums">
           {ticked.length}/{keys.length}

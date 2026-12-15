@@ -62,7 +62,8 @@ test("Thời khóa biểu: paste → Giao bài suggests the due date → the chi
       const password = `Tkb-${randomBytes(9).toString("base64url")}`;
       expect((await db.auth.admin.updateUserById(kid?.id as string, { password })).error).toBeNull();
       await login(k, u.user?.email ?? "", password);
-      await k.goto("/today?tab=hoc-tap");
+      // 15/12/2026: today's lessons are on Hôm nay (Góc học tập ends with tomorrow's bag).
+      await k.goto("/today?tab=hom-nay");
       const card = k.getByRole("region", { name: "Thời khóa biểu" });
       await expect(card.getByRole("heading", { name: /Hôm nay ở trường/ })).toBeVisible();
       await expect(card.getByRole("list", { name: "Các tiết hôm nay" })).toContainText("Toán");

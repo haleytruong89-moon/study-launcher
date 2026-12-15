@@ -50,7 +50,7 @@ test("Góc học tập: home tab, subject first, “Ôn thi” tag, list before 
     // The laptop opens on Góc học tập (21/11/2026).
     const nav = page.getByRole("navigation", { name: "Các mục của con" });
     await expect(nav.getByRole("link", { name: "Góc học tập" })).toHaveAttribute("aria-current", "page");
-    await expect(page.getByRole("heading", { name: "Thứ tự hôm nay" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Bài hôm nay của con" })).toBeVisible();
     // One place to order the tasks: Hôm nay has no "Xếp bài hôm nay?" box any more.
     await nav.getByRole("link", { name: "Hôm nay" }).click();
     await expect(page.getByRole("list", { name: "Bốn mảng hôm nay" })).toBeVisible();
@@ -75,8 +75,8 @@ test("Góc học tập: home tab, subject first, “Ôn thi” tag, list before 
     await expect(work.getByRole("heading", { name: "Toán · Hàm số LH" })).toBeVisible();
     await expect(work).toContainText("Việc tiếp theo · Ôn thi");
 
-    // "Thứ tự hôm nay" is above the tutor card (when the tutor is on, it sits in the right column).
-    const list = await page.getByRole("heading", { name: "Thứ tự hôm nay" }).boundingBox();
+    // "Bài hôm nay của con" is above the tutor card (when the tutor is on, it sits in the right column).
+    const list = await page.getByRole("heading", { name: "Bài hôm nay của con" }).boundingBox();
     const tutor = page.getByRole("heading", { name: "Cô gia sư Toán" });
     if ((await tutor.count()) > 0) {
       const box = await tutor.boundingBox();
