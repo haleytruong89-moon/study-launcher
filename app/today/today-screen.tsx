@@ -19,7 +19,8 @@ import { voiceFor } from "@/lib/binhYen/catalog";
 import { PillarCards } from "./pillars";
 import { FeelInvite, FeelWeek } from "./tabs";
 import { StudyCorner } from "./study-corner";
-import { DeskBand } from "./desk-band";
+import { DeskBand, useDesk } from "./desk-band";
+import type { DeskData } from "@/lib/desk/deskData";
 import { WorldMini, WorldNudge } from "./world";
 import { worldProgress } from "@/lib/world/areas";
 import { ComicToday } from "./comic";
@@ -59,9 +60,12 @@ export function TodayScreen({
   initialTab,
   byEnabled,
   tutor = false,
+  initialDesk = null,
 }: {
   child: Child;
   initial: TodayView | null;
+  /** H2b: the Bàn làm việc band data read by the page (null: not read, the band reads it). */
+  initialDesk?: DeskData | null;
   initialTab: Tab;
   byEnabled: boolean;
   /** Gia sư AI Toán is reachable for this child (lib/tutor/entry.ts): the two doors in Góc học tập. */
@@ -102,6 +106,8 @@ export function TodayScreen({
     const id = window.setTimeout(() => document.getElementById("lich-cua-con")?.scrollIntoView({ block: "start" }), 60);
     return () => window.clearTimeout(id);
   }, [tab]);
+  // H2b: the band's data lives here so switching tabs never redraws Góc học tập without it.
+  const desk = useDesk(initialDesk, view ? view.state.part1.done + view.state.part2.done : 0);
   // /api/today: refresh, 30 s poll, 1-second tick (use-today-sync.ts).
   const refresh = useTodaySync({ view, accept, loadWeek, setError, offsetRef, setNowMs });
 
@@ -548,7 +554,7 @@ export function TodayScreen({
               {controls}
             </section>
             {/* H2b: Bàn làm việc band (family switch in Luật trong nhà); display only. */}
-            {!studyFocus && <DeskBand s={s} color={color} />}
+            {!studyFocus && <DeskBand s={s} color={color} desk={desk.desk} onSaved={desk.reload} />}
             <StudyCorner
               s={s}
               view={view}

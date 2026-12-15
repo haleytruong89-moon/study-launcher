@@ -63,6 +63,13 @@ test("H2b Bàn làm việc: the parent's switch shows the band; the Xưởng app
     const band = k.getByRole("region", { name: "Phải làm hôm nay" });
     await expect(band).toBeVisible();
     const xuong = band.getByRole("article", { name: "Ôn tập (Xưởng)" });
+    // 15/12/2026: the band is in the server's HTML (no pop-in that pushes the page down) and is
+    // there at once after a tab switch (no new read while the page is drawn without it).
+    expect(await (await k.request.get("/today?tab=hoc-tap")).text()).toContain("Phải làm hôm nay");
+    await k.getByRole("navigation", { name: "Các mục của con" }).getByRole("link", { name: /Hôm nay/ }).click();
+    await expect(band).toHaveCount(0);
+    await k.getByRole("navigation", { name: "Các mục của con" }).getByRole("link", { name: /Góc học tập/ }).click();
+    await expect(band).toBeVisible({ timeout: 300 });
     await expect(xuong.getByRole("link", { name: /H2b Ôn HK1 Hóa/ })).toHaveAttribute("href", `/on-tap/${slug}`);
 
     // Tự ghi việc ngoài app: a kind is required; then it shows as waiting for a parent.
