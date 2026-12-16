@@ -20,7 +20,7 @@ describe("the seed that opens task by task (An, 18/11/2026)", () => {
     const [all] = monthView("2026-11", "rung", [], TODAY, { study: { done: 8, total: 9 } })!.seeds;
     expect(all?.facts.length).toBe(Math.min(MAX_FACTS, nextStudy.facts.length));
     // The second study plant of the month is the list's second one.
-    const after = monthView("2026-11", "rung", [row("10", "study", pick(RUNG, "study", 0).itemKey)], TODAY, { study: { done: 1, total: 2 } })!.seeds[0];
+    const after = monthView("2026-11", "rung", [row("10", "study", pick(RUNG, "study", []).itemKey)], TODAY, { study: { done: 1, total: 2 } })!.seeds[0];
     expect(after?.name).toBe(RUNG.things.study[1]!.name);
   });
 
@@ -37,7 +37,7 @@ describe("the seed that opens task by task (An, 18/11/2026)", () => {
   });
 
   it("from 2 tasks: the visitor this plant will bring (here: the 3rd study plant → Chim gõ kiến)", () => {
-    const one = [row("01", "study", pick(RUNG, "study", 0).itemKey), row("02", "study", pick(RUNG, "study", 1).itemKey)];
+    const one = [row("01", "study", pick(RUNG, "study", []).itemKey), row("02", "study", pick(RUNG, "study", [pick(RUNG, "study", []).itemKey]).itemKey)];
     expect(monthView("2026-11", "rung", one, TODAY, { study: { done: 1, total: 3 } })!.seeds[0]?.visitor).toBeNull();
     expect(monthView("2026-11", "rung", one, TODAY, { study: { done: 2, total: 3 } })!.seeds[0]?.visitor?.name).toBe("Chim gõ kiến");
   });

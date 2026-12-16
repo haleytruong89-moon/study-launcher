@@ -45,7 +45,11 @@ export type SvgShape =
   | "columns"
   | "lake"
   | "quake"
-  | "tubes";
+  | "tubes"
+  // 16/12/2026
+  | "shrimp"
+  | "table"
+  | "mudskipper";
 export interface SvgIcon {
   shape: SvgShape;
   /** Main colour. */

@@ -34,7 +34,7 @@
 - **Nhiệm vụ ngoài đời:** Hỏi bố mẹ hoặc ông bà: đã bao giờ ăn quả sim chưa? Vị thế nào?
 - **Tối nay dạy cả nhà:** Chim ăn quả sim rồi “gieo” hạt sim đi khắp các ngọn đồi.
 
-### 🌼 Dã quỳ (`da_quy`)
+### (hình vẽ) Dã quỳ (`da_quy`)
 
 1. Dã quỳ nở vàng rực ở Đà Lạt, Tây Nguyên, rộ nhất vào khoảng tháng 11.
 2. Mỗi “bông” dã quỳ thật ra là rất nhiều bông hoa nhỏ ghép lại, giống hoa cúc và hướng dương.

@@ -84,12 +84,20 @@ export function worldOfMonth(
   return { key: options[0] ?? null, choose: [] };
 }
 
-/** What the k-th plant (0-based) of an area in this world's month is. */
-export function pick(world: World, pillar: Pillar, k: number): { itemKey: string; variant: number } {
+/**
+ * What the next plant of an area in this world's month is, given the item keys it already grew
+ * this month (in that area): the thing grown the FEWEST times, first in the pack's order on a tie.
+ * In a fresh month that is the pack in order, then again (as before 16/12/2026); when things are
+ * added to a pack mid-month, the new ones grow next instead of repeating the old ones.
+ */
+export function pick(world: World, pillar: Pillar, grown: readonly string[]): { itemKey: string; variant: number } {
   const list = world.things[pillar];
-  const thing = list[k % list.length];
-  if (!thing) throw new Error(`world ${world.key}: no ${pillar} list`);
-  return { itemKey: thing.key, variant: Math.min(99, Math.floor(k / list.length)) };
+  if (list.length === 0) throw new Error(`world ${world.key}: no ${pillar} list`);
+  const count = new Map<string, number>();
+  for (const k of grown) count.set(k, (count.get(k) ?? 0) + 1);
+  let best = list[0]!;
+  for (const t of list) if ((count.get(t.key) ?? 0) < (count.get(best.key) ?? 0)) best = t;
+  return { itemKey: best.key, variant: Math.min(99, count.get(best.key) ?? 0) };
 }
 
 /**
@@ -100,14 +108,14 @@ export function plantsToAdd(done: readonly { date: string; pillar: Pillar }[], e
   const world = findWorld(worldKey);
   if (!world) return [];
   const have = new Set(existing.map((r) => `${r.local_date}|${r.pillar}`));
-  const counts: Record<Pillar, number> = { feel: 0, study: 0, skill: 0, play: 0 };
-  for (const r of existing) counts[r.pillar] += 1;
+  const grown: Record<Pillar, string[]> = { feel: [], study: [], skill: [], play: [] };
+  for (const r of existing) grown[r.pillar].push(r.item_key);
   const todo = [...new Map(done.map((d) => [`${d.date}|${d.pillar}`, d])).values()]
     .filter((d) => !have.has(`${d.date}|${d.pillar}`))
     .sort((a, b) => (a.date === b.date ? PILLARS.indexOf(a.pillar) - PILLARS.indexOf(b.pillar) : a.date < b.date ? -1 : 1));
   return todo.map((d) => {
-    const p = pick(world, d.pillar, counts[d.pillar]);
-    counts[d.pillar] += 1;
+    const p = pick(world, d.pillar, grown[d.pillar]);
+    grown[d.pillar].push(p.itemKey);
     return { local_date: d.date, pillar: d.pillar, world_key: worldKey, item_key: p.itemKey, variant: p.variant };
   });
 }
@@ -127,6 +135,8 @@ export interface ThingView {
   firstDate: string;
   /** R6b: its place in the scene (its index in the pack's area list: stable whatever grows first). */
   slot: number;
+  /** 16/12/2026: how many things its area has in the pack (the scene spreads them over the width). */
+  of: number;
   facts: string[];
   /** Facts still to open by growing it again. */
   closed: number;
@@ -227,7 +237,7 @@ export function monthView(month: string, worldKey: string, rows: readonly WorldR
       v.count += 1;
       if (r.local_date === today) v.today = true;
     } else {
-      things.set(thing.key, { key: thing.key, name: thing.name, icon: thing.icon, pillar, count: 1, firstDate: dm(r.local_date), slot: world.things[pillar].findIndex((t) => t.key === thing.key), facts: [], closed: 0, mission: thing.mission, teach: thing.teach, today: r.local_date === today });
+      things.set(thing.key, { key: thing.key, name: thing.name, icon: thing.icon, pillar, count: 1, firstDate: dm(r.local_date), slot: world.things[pillar].findIndex((t) => t.key === thing.key), of: world.things[pillar].length, facts: [], closed: 0, mission: thing.mission, teach: thing.teach, today: r.local_date === today });
     }
     for (const tag of thing.tags) {
       const set = tagged.get(tag) ?? new Set<string>();
@@ -270,7 +280,7 @@ export function monthView(month: string, worldKey: string, rows: readonly WorldR
 export function seedOf(world: World, mine: readonly WorldRow[], pillar: "study" | "skill", today: string, p: { done: number; total: number } | undefined, arrived: readonly { key: string }[]): SeedView | null {
   if (!p || p.done <= 0 || p.done >= p.total) return null;
   if (mine.some((r) => r.local_date === today && r.pillar === pillar)) return null;
-  const { itemKey } = pick(world, pillar, mine.filter((r) => r.pillar === pillar).length);
+  const { itemKey } = pick(world, pillar, mine.filter((r) => r.pillar === pillar).map((r) => r.item_key));
   const found = findThing(world, itemKey);
   if (!found) return null;
   const { thing } = found;

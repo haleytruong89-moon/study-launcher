@@ -10,12 +10,14 @@ const KEY = /^[a-z][a-z0-9_]{1,47}$/;
 
 describe("world packs (content rules)", () => {
   for (const world of Object.values(WORLDS)) {
-    it(`${world.key}: 6 things per area, 8 animals, unique stable keys, 3 facts each`, () => {
+    // 16/12/2026: a pack grows to 15 things per area (Biển first), so a month rarely repeats.
+    const perArea = world.key === "bien" ? 15 : 6;
+    it(`${world.key}: ${perArea} things per area, 8 animals, unique stable keys, 3 facts each`, () => {
       expect(WORLD_ORDER).toContain(world.key);
       const keys = [...PILLARS.flatMap((p) => world.things[p].map((t) => t.key)), ...world.animals.map((a) => a.key)];
       expect(new Set(keys).size).toBe(keys.length);
       for (const k of keys) expect(k).toMatch(KEY);
-      for (const p of PILLARS) expect(world.things[p]).toHaveLength(6);
+      for (const p of PILLARS) expect(world.things[p]).toHaveLength(perArea);
       expect(world.animals).toHaveLength(8);
       for (const item of [...PILLARS.flatMap((p) => world.things[p]), ...world.animals]) {
         expect(item.facts).toHaveLength(3);
@@ -24,6 +26,11 @@ describe("world packs (content rules)", () => {
         expect(item.teach.trim()).not.toBe("");
         expect("emoji" in item.icon || "svg" in item.icon).toBe(true);
       }
+    });
+    it(`${world.key}: no two things or animals look the same`, () => {
+      if (world.key !== "bien") return; // the older packs are checked when they grow
+      const looks = [...PILLARS.flatMap((p) => world.things[p]), ...world.animals].map((t) => JSON.stringify(t.icon));
+      expect(new Set(looks).size).toBe(looks.length);
     });
     it(`${world.key}: every animal can come (its tags exist in enough things)`, () => {
       const things = PILLARS.flatMap((p) => world.things[p]);
@@ -46,11 +53,41 @@ describe("the reading copy for parents and An", () => {
 
 describe("what grows (cách 2)", () => {
   it("the first 6 plants of an area are 6 new things; the 7th grows the first again", () => {
-    const got = Array.from({ length: 8 }, (_, k) => pick(RUNG, "study", k));
+    const grown: string[] = [];
+    const got = Array.from({ length: 8 }, () => {
+      const p = pick(RUNG, "study", grown);
+      grown.push(p.itemKey);
+      return p;
+    });
     expect(got.slice(0, 6).map((g) => g.itemKey)).toEqual(RUNG.things.study.map((t) => t.key));
     expect(got.slice(0, 6).every((g) => g.variant === 0)).toBe(true);
     expect(got[6]).toEqual({ itemKey: RUNG.things.study[0]?.key, variant: 1 });
     expect(got[7]).toEqual({ itemKey: RUNG.things.study[1]?.key, variant: 1 });
+  });
+
+  it("things added mid-month grow next, before the old ones repeat (16/12/2026)", () => {
+    const keys = BIEN.things.feel.map((t) => t.key);
+    // 8 plants grew while the pack had 6 things: the 6, then the first two again.
+    const grown = [...keys.slice(0, 6), keys[0]!, keys[1]!];
+    const next: string[] = [];
+    for (let i = 0; i < keys.length - 6; i++) {
+      const p = pick(BIEN, "feel", [...grown, ...next]);
+      expect(p.variant).toBe(0);
+      next.push(p.itemKey);
+    }
+    expect(next).toEqual(keys.slice(6));
+    // then the one grown fewest, in pack order
+    expect(pick(BIEN, "feel", [...grown, ...next])).toEqual({ itemKey: keys[2], variant: 1 });
+  });
+
+  it("a full month of one plant a day never repeats a Biển thing before all 15 have grown", () => {
+    for (const p of PILLARS) {
+      const grown: string[] = [];
+      for (let d = 0; d < 31; d++) grown.push(pick(BIEN, p, grown).itemKey);
+      expect(BIEN.things[p].length, p).toBe(15);
+      expect(new Set(grown.slice(0, 15)).size, p).toBe(15);
+      expect(Math.max(...[...new Set(grown)].map((k) => grown.filter((g) => g === k).length)), p).toBeLessThanOrEqual(3);
+    }
   });
 
   it("adds only finished areas without a plant, day by day, continuing the count", () => {
@@ -218,7 +255,7 @@ describe("R6b scene placement (360 px screen: scene 288×216)", () => {
     const { thingPlace, animalPlace, ROWS, FRUIT_ROW, fruitShiftPx } = await import("@/app/today/world-scene");
     for (const key of ["rung", "bien", "vu_tru", "nui_lua"] as const) {
       const w = WORLDS[key]!;
-      const things = PILLARS.flatMap((p) => w.things[p].map((_, slot) => thingPlace({ pillar: p, slot }, ROWS[key], FRUIT_ROW[key] === p ? (-fruitShiftPx(288) / 288) * 100 : 0)));
+      const things = PILLARS.flatMap((p) => w.things[p].map((_, slot, all) => thingPlace({ pillar: p, slot, of: all.length }, ROWS[key], FRUIT_ROW[key] === p ? (-fruitShiftPx(288) / 288) * 100 : 0)));
       for (const [slot, a] of w.animals.entries()) {
         const at = animalPlace({ slot, move: moveOf(w, a) }, key);
         for (const t of things) {

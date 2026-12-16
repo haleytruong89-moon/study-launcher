@@ -61,6 +61,87 @@
 - **Nhiệm vụ ngoài đời:** Nhắc cả nhà một quy tắc khi đi biển: “Ngắm san hô bằng mắt, không bằng tay.”
 - **Tối nay dạy cả nhà:** San hô lửa có tên san hô nhưng là họ hàng của sứa, và châm rất rát.
 
+### (hình vẽ) San hô bàn (`san_ho_ban`)
+
+1. San hô bàn mọc thành tán rộng và phẳng, trông như một chiếc bàn đặt dưới nước.
+2. Bóng râm dưới “mặt bàn” là chỗ nghỉ của nhiều cá lớn, tránh nắng và tránh kẻ săn mồi.
+3. San hô bàn rất dễ gãy, nên thuyền ở khu bảo tồn phải buộc vào phao chứ không thả neo xuống rạn.
+
+- **Nhiệm vụ ngoài đời:** Tìm trong nhà một vật vừa rộng vừa mỏng như san hô bàn. Nó có dễ gãy không?
+- **Tối nay dạy cả nhà:** Thuyền không được thả neo lên rạn san hô vì san hô gãy rất dễ.
+
+### (hình vẽ) San hô nấm (`san_ho_nam`)
+
+1. San hô nấm có hình đĩa tròn với nhiều rãnh, giống mặt dưới của cây nấm.
+2. Khác với hầu hết san hô, mỗi cây san hô nấm chỉ là một con polyp lớn sống một mình.
+3. San hô nấm không bám chặt vào đá. Nếu bị lật úp, nó có thể từ từ tự lật lại.
+
+- **Nhiệm vụ ngoài đời:** Lật úp một cái đĩa nhựa rồi thử lật lại chỉ bằng một ngón tay. Có dễ không?
+- **Tối nay dạy cả nhà:** Có loài san hô chỉ là một con vật lớn sống một mình, và tự lật mình lại được.
+
+### (hình vẽ) Hải quỳ thảm (`hai_quy_tham`)
+
+1. Hải quỳ thảm trải phẳng trên cát như một tấm thảm, phủ kín những tua rất ngắn.
+2. Chạm vào thấy dính tay: đó là hàng nghìn tế bào châm tí hon bám vào da.
+3. Một vài loài cá hề chọn hải quỳ thảm làm nhà.
+
+- **Nhiệm vụ ngoài đời:** Sờ một miếng băng dính mặt dính: cảm giác “dính” giống tua hải quỳ thế nào?
+- **Tối nay dạy cả nhà:** Hải quỳ thảm dính tay vì hàng nghìn tế bào châm tí hon bám vào da.
+
+### (hình vẽ) San hô đen (`san_ho_den`)
+
+1. San hô đen khi sống thường có màu trắng, vàng hay cam; chỉ bộ xương bên trong mới màu đen.
+2. Nó sống ở chỗ sâu và tối, lớn rất chậm; có cây san hô đen đã sống hàng nghìn năm.
+3. Vì bị khai thác làm đồ trang sức, san hô đen được bảo vệ, buôn bán bị kiểm soát chặt.
+
+- **Nhiệm vụ ngoài đời:** Hỏi cả nhà: thứ gì trong nhà mình đã có tuổi lâu nhất?
+- **Tối nay dạy cả nhà:** Có cây san hô đen đã sống hàng nghìn năm.
+
+### (hình vẽ) San hô ống đàn (`san_ho_ong_dan`)
+
+1. Bộ xương của san hô ống đàn là những ống nhỏ màu đỏ xếp sát nhau, như ống của cây đàn organ.
+2. Ra khỏi ống là những polyp màu xanh lục, mỗi con có 8 tua như bông hoa nhỏ.
+3. Polyp màu xanh, xương màu đỏ: một con vật mà có hai màu rất khác nhau.
+
+- **Nhiệm vụ ngoài đời:** Xếp 8 ống hút cạnh nhau thành một “cây đàn”, rồi thổi thử từng ống.
+- **Tối nay dạy cả nhà:** San hô ống đàn có xương đỏ như ống đàn organ và polyp xanh như hoa.
+
+### 🧽 Bọt biển (`bot_bien`)
+
+1. Bọt biển là động vật, một trong những động vật đơn giản nhất: không não, không tim, không dạ dày.
+2. Nó hút nước qua hàng nghìn lỗ nhỏ trên thân rồi lọc lấy thức ăn trong nước.
+3. Ngày xưa người ta dùng bọt biển thật (đã phơi khô) để tắm và lau rửa.
+
+- **Nhiệm vụ ngoài đời:** Nhúng một miếng mút rửa bát vào nước rồi bóp: nước đi qua các lỗ thế nào?
+- **Tối nay dạy cả nhà:** Bọt biển là động vật không có não, sống bằng cách lọc nước.
+
+### (hình vẽ) Hải quỳ bong bóng (`hai_quy_bong_bong`)
+
+1. Đầu mỗi tua của hải quỳ bong bóng phình tròn như một quả bóng nhỏ.
+2. Đây là loài hải quỳ hay có cá hề sống cùng nhất.
+3. Hải quỳ không đứng yên mãi: nó có thể bò rất chậm bằng chân bám để tìm chỗ ưng ý hơn.
+
+- **Nhiệm vụ ngoài đời:** Quan sát: một ngày con có đổi chỗ ngồi học không? Chỗ nào con học tốt nhất?
+- **Tối nay dạy cả nhà:** Hải quỳ tự bò chậm chậm để tìm chỗ ở tốt hơn.
+
+### (hình vẽ) San hô tổ ong (`san_ho_to_ong`)
+
+1. Mặt san hô tổ ong chia thành nhiều ô nhỏ như tổ ong; mỗi ô là chỗ của một con polyp.
+2. Ban ngày polyp thu mình vào ô; ban đêm chúng duỗi tua ra bắt sinh vật phù du.
+3. Vì vậy lặn đêm, rạn san hô trông khác hẳn ban ngày: mềm và đầy tua.
+
+- **Nhiệm vụ ngoài đời:** Tối nay nhìn ra ngoài: có gì chỉ hoạt động vào ban đêm không (côn trùng, hoa, đèn)?
+- **Tối nay dạy cả nhà:** Nhiều con san hô ban ngày ngủ trong ô, ban đêm mới duỗi tua ra ăn.
+
+### (hình vẽ) Trứng san hô (`trung_san_ho`)
+
+1. Mỗi năm, nhiều loài san hô cùng đẻ trứng trong vài đêm, thường vài ngày sau trăng tròn.
+2. Những bó trứng nhỏ màu hồng cùng nổi lên mặt nước, trông như tuyết rơi ngược.
+3. Trứng nở thành ấu trùng trôi theo nước, rồi bám vào đá và bắt đầu một rạn san hô mới.
+
+- **Nhiệm vụ ngoài đời:** Xem lịch: lần trăng tròn tới là ngày nào? Đêm đó nhìn lên trời cùng cả nhà.
+- **Tối nay dạy cả nhà:** San hô đẻ trứng cùng lúc sau trăng tròn, như tuyết rơi ngược dưới biển.
+
 ## Xong mảng Học tập → Rong, cỏ biển
 
 ### (hình vẽ) Cỏ biển (`co_bien`)
@@ -116,6 +197,87 @@
 
 - **Nhiệm vụ ngoài đời:** Vẽ một chuỗi thức ăn dưới biển có ít nhất 4 bậc, bắt đầu từ thực vật phù du.
 - **Tối nay dạy cả nhà:** Cứ hai hơi thở, có khoảng một hơi là nhờ oxy từ những sinh vật tí hon dưới biển.
+
+### (hình vẽ) Rong sụn (`rong_sun`)
+
+1. Rong sụn là một loại rong đỏ, được trồng nhiều ở vùng biển Ninh Thuận và Khánh Hòa.
+2. Từ rong sụn người ta lấy ra một chất làm đặc, dùng trong thạch, kem, sữa chua.
+3. Rong đỏ hấp thụ tốt ánh sáng xanh lam, loại ánh sáng xuống được sâu nhất trong nước, nên có loài rong đỏ sống ở chỗ rất sâu.
+
+- **Nhiệm vụ ngoài đời:** Đọc nhãn một hộp kem hoặc sữa chua: có chất làm đặc lấy từ rong biển không (carrageenan)?
+- **Tối nay dạy cả nhà:** Kem và thạch có thể có chất lấy từ rong biển.
+
+### (hình vẽ) Rong câu (`rong_cau`)
+
+1. Thạch rau câu được làm từ chất agar lấy từ rong đỏ, trong đó có rong câu.
+2. Rong câu được trồng ở đầm, ao nước lợ ven biển của nhiều tỉnh Việt Nam.
+3. Rong hút bớt chất thải trong nước, nên có nơi trồng rong câu chung với tôm cá cho nước sạch hơn.
+
+- **Nhiệm vụ ngoài đời:** Cùng bố mẹ làm một mẻ thạch rau câu, xem bột rau câu biến nước thành thạch thế nào.
+- **Tối nay dạy cả nhà:** Thạch rau câu được làm từ rong biển.
+
+### (hình vẽ) Rong biển lá (nori) (`rong_nori`)
+
+1. Lá rong biển cuốn cơm kimbap, sushi được làm từ một loại rong đỏ, ép mỏng rồi sấy khô nên thành màu xanh đen.
+2. Năm 1949, nhà khoa học người Anh Kathleen Drew-Baker tìm ra vòng đời của loài rong này.
+3. Nhờ phát hiện của bà, nghề trồng rong ở Nhật được cứu. Người Nhật gọi bà là “Mẹ của biển” và vẫn làm lễ nhớ ơn bà hằng năm.
+
+- **Nhiệm vụ ngoài đời:** Lần tới ăn cơm cuộn rong biển, kể cho cả nhà nghe về “Mẹ của biển”.
+- **Tối nay dạy cả nhà:** Một nhà khoa học nghiên cứu rong đã cứu cả một nghề ở nước khác.
+
+### (hình vẽ) Cây mắm (`cay_mam`)
+
+1. Quanh gốc cây mắm có hàng trăm rễ nhỏ đâm thẳng lên khỏi bùn như những cây bút chì: đó là rễ thở.
+2. Bùn rừng ngập mặn rất thiếu khí, nên cây cần rễ nhô lên để lấy không khí.
+3. Lá cây mắm thải muối thừa ra ngoài; có khi sờ thấy những hạt muối nhỏ trên mặt lá.
+
+- **Nhiệm vụ ngoài đời:** Hỏi bố mẹ: rừng ngập mặn gần nhà mình nhất ở đâu? (Cần Giờ, Cà Mau, Xuân Thủy…)
+- **Tối nay dạy cả nhà:** Cây mắm có rễ mọc ngược lên khỏi bùn để thở.
+
+### 🌴 Cây dừa nước (`dua_nuoc`)
+
+1. Dừa nước mọc ở bờ sông, kênh nước lợ gần biển; thân nằm dưới bùn, chỉ có lá và buồng trái nhô lên.
+2. Lá dừa nước dài, ngày xưa được dùng để lợp mái nhà ở miền Tây.
+3. Trái dừa nước mọc thành chùm tròn to; cùi non ăn được, mát và ngọt.
+
+- **Nhiệm vụ ngoài đời:** Tìm ảnh một mái nhà lợp lá dừa nước. Vì sao lá lợp được mà không dột?
+- **Tối nay dạy cả nhà:** Dừa nước có thân nằm dưới bùn, chỉ có lá và trái nhô lên.
+
+### (hình vẽ) Tảo silic (`tao_silic`)
+
+1. Tảo silic là sinh vật một tế bào, sống trong một chiếc vỏ làm bằng chất giống thủy tinh.
+2. Dưới kính hiển vi, vỏ tảo silic có rất nhiều hình đẹp: tròn, sao, thuyền, tam giác.
+3. Vỏ tảo chết tích lại hàng triệu năm thành một loại đất mịn, dùng làm lõi lọc nước và cho vào kem đánh răng.
+
+- **Nhiệm vụ ngoài đời:** Vẽ 3 chiếc “vỏ thủy tinh” theo trí tưởng tượng của con, mỗi cái một hình.
+- **Tối nay dạy cả nhà:** Có sinh vật tí hon sống trong vỏ thủy tinh.
+
+### (hình vẽ) Tảo phát sáng (`tao_phat_sang`)
+
+1. Có loại sinh vật phù du phát ra ánh sáng xanh lam mỗi khi nước bị khuấy động.
+2. Ban đêm, sóng vỗ hay mái chèo quẫy làm cả vùng nước sáng lấp lánh.
+3. Các nhà khoa học cho rằng ánh sáng giống chuông báo động: làm kẻ định ăn chúng giật mình.
+
+- **Nhiệm vụ ngoài đời:** Hỏi cả nhà: ngoài đom đóm, con vật nào tự phát sáng được?
+- **Tối nay dạy cả nhà:** Có sinh vật biển tí hon phát sáng khi bị khuấy, như chuông báo động.
+
+### (hình vẽ) Cây bần (`cay_ban`)
+
+1. Cây bần mọc ven sông nước lợ; rễ thở của nó nhô lên khỏi bùn thành những chóp nhọn.
+2. Trái bần chua, người miền Tây dùng để nấu canh chua hay chấm muối ớt.
+3. Ban đêm đom đóm thích đậu thành đàn trên cây bần ven sông, nhấp nháy như đèn.
+
+- **Nhiệm vụ ngoài đời:** Hỏi ông bà hoặc bố mẹ: đã ai từng thấy cả một cây đầy đom đóm chưa?
+- **Tối nay dạy cả nhà:** Đom đóm thích đậu thành đàn trên cây bần ven sông.
+
+### (hình vẽ) Rau diếp biển (`rau_diep_bien`)
+
+1. Rau diếp biển là rong xanh, lá mỏng như giấy bóng, chỉ dày khoảng hai lớp tế bào.
+2. Nó ăn được, và là thức ăn của nhiều loài ốc, cá, rùa.
+3. Khi nước có quá nhiều chất thải, rau diếp biển mọc tràn ra bờ: dấu hiệu nước đang bị ô nhiễm.
+
+- **Nhiệm vụ ngoài đời:** Soi một tờ giấy mỏng lên đèn: lá rau diếp biển mỏng như thế.
+- **Tối nay dạy cả nhà:** Rong xanh mọc tràn bờ là dấu hiệu nước biển bị bẩn.
 
 ## Xong mảng Kỹ năng → Vỏ ốc, báu vật đáy biển
 
@@ -173,6 +335,87 @@
 - **Nhiệm vụ ngoài đời:** Thổi bong bóng xà phòng và nhìn màu cầu vồng trên đó: giống màu xà cừ không?
 - **Tối nay dạy cả nhà:** Màu óng ánh của xà cừ đến từ rất nhiều lớp mỏng, giống màu trên bong bóng xà phòng.
 
+### (hình vẽ) Ốc nón (`oc_non`)
+
+1. Vỏ ốc nón có hình nón với hoa văn rất đẹp, nhưng con ốc bên trong có răng độc như mũi tên nhỏ.
+2. Vì vậy, tuyệt đối không cầm ốc nón còn sống khi đi biển.
+3. Chất độc của ốc nón lại được các nhà khoa học nghiên cứu để làm thuốc giảm đau.
+
+- **Nhiệm vụ ngoài đời:** Nhắc cả nhà quy tắc đi biển: “Vỏ ốc đẹp mà còn con bên trong thì để nguyên.”
+- **Tối nay dạy cả nhà:** Ốc nón đẹp nhưng có độc; chính chất độc ấy được nghiên cứu làm thuốc.
+
+### 🦪 Sò điệp (`so_diep`)
+
+1. Dọc mép vỏ sò điệp có rất nhiều mắt nhỏ như những hạt cườm xanh.
+2. Mỗi mắt có một tấm gương tí hon bên trong để gom ánh sáng, giống kính thiên văn.
+3. Sò điệp bơi được: nó đóng mở vỏ thật nhanh, phụt nước ra để lao đi.
+
+- **Nhiệm vụ ngoài đời:** Soi mặt vào mặt lõm của một cái thìa: ảnh của con trông thế nào?
+- **Tối nay dạy cả nhà:** Sò điệp có rất nhiều mắt, mỗi mắt có gương bên trong.
+
+### (hình vẽ) Ốc tù và (`oc_tu_va`)
+
+1. Ốc tù và có vỏ to, xoắn dài. Ngày xưa người ta khoét đầu vỏ để thổi thành kèn, gọi là tù và.
+2. Ốc tù và ăn sao biển gai, loài sao biển ăn san hô.
+3. Vì vậy ốc tù và giúp bảo vệ rạn san hô; bắt nó làm đồ trang trí là hại cho rạn.
+
+- **Nhiệm vụ ngoài đời:** Khum hai bàn tay lại rồi thổi: con có làm ra tiếng như tiếng tù và không?
+- **Tối nay dạy cả nhà:** Ốc tù và bảo vệ san hô vì nó ăn loài sao biển phá san hô.
+
+### (hình vẽ) Thủy tinh biển (`thuy_tinh_bien`)
+
+1. Thủy tinh biển là mảnh chai lọ vỡ bị sóng và cát mài suốt nhiều năm, thành viên tròn, mờ, không còn sắc.
+2. Phải mất rất nhiều năm sóng mới mài xong một mảnh, nên người ta coi nó như báu vật.
+3. Nhặt thủy tinh biển mang về vừa có đồ đẹp, vừa làm sạch bãi biển.
+
+- **Nhiệm vụ ngoài đời:** Khi đi biển, nhặt giúp bãi biển 5 thứ rác. Có mảnh nào là thủy tinh biển không?
+- **Tối nay dạy cả nhà:** Sóng biển mài mảnh chai vỡ nhiều năm mới thành thủy tinh biển.
+
+### (hình vẽ) Hóa thạch cúc đá (`cuc_da`)
+
+1. Cúc đá là họ hàng xa của ốc anh vũ, sống ở biển cùng thời với khủng long.
+2. Cúc đá tuyệt chủng cùng thời điểm với khủng long; ngày nay chỉ còn hóa thạch vỏ xoắn của chúng.
+3. Mỗi thời kỳ có loài cúc đá riêng, nên nhà địa chất nhìn hóa thạch cúc đá là đoán được tuổi lớp đá.
+
+- **Nhiệm vụ ngoài đời:** Vẽ một vòng xoắn ốc bắt đầu từ giữa tờ giấy, rồi chia nó thành nhiều ngăn như vỏ cúc đá.
+- **Tối nay dạy cả nhà:** Hóa thạch cúc đá giúp nhà khoa học đoán tuổi của đá.
+
+### (hình vẽ) Răng cá mập hóa thạch (`rang_ca_map`)
+
+1. Cá mập mọc răng thành nhiều hàng; răng trước rụng thì răng hàng sau tiến lên thay, suốt cả đời.
+2. Một con cá mập có thể rụng hàng nghìn chiếc răng, nên răng cá mập là hóa thạch rất hay gặp.
+3. Cá mập khổng lồ megalodon đã tuyệt chủng; người ta biết về nó chủ yếu nhờ răng, vì xương sụn khó thành hóa thạch.
+
+- **Nhiệm vụ ngoài đời:** Đếm số răng của con trong gương: con đã thay bao nhiêu chiếc răng sữa rồi?
+- **Tối nay dạy cả nhà:** Cá mập thay răng suốt đời, nên có rất nhiều răng cá mập hóa thạch.
+
+### (hình vẽ) Đá bọt (`da_bot`)
+
+1. Đá bọt sinh ra từ núi lửa, đầy lỗ khí nhỏ bên trong nên nổi được trên mặt nước.
+2. Có khi cả một bè đá bọt lớn trôi trên biển hàng nghìn cây số.
+3. Trên đường trôi, sinh vật nhỏ bám vào đá bọt và được chở đến vùng biển mới.
+
+- **Nhiệm vụ ngoài đời:** Thả vào chậu nước một hòn sỏi và một miếng xốp: vì sao miếng xốp nổi?
+- **Tối nay dạy cả nhà:** Đá bọt là đá nổi được, vì đầy lỗ khí bên trong.
+
+### (hình vẽ) Đô la cát (`do_la_cat`)
+
+1. Đô la cát là họ hàng dẹt của cầu gai, sống vùi dưới cát ở đáy biển.
+2. Khi còn sống, nó phủ một lớp gai mịn như lông nhung, màu tím hay nâu.
+3. Vỏ trắng trên bãi là của con đã chết; hình bông hoa 5 cánh trên lưng là những hàng lỗ nhỏ để thở.
+
+- **Nhiệm vụ ngoài đời:** Tìm quanh nhà một vật có 5 cánh hoặc 5 phần đều nhau (hoa, quả khế, ngôi sao…).
+- **Tối nay dạy cả nhà:** Hình bông hoa trên vỏ đô la cát là những hàng lỗ để nó thở.
+
+### (hình vẽ) Bào ngư (`bao_ngu`)
+
+1. Bào ngư chỉ có một mảnh vỏ, với một hàng lỗ nhỏ dọc vỏ để nước đi ra.
+2. Mặt trong vỏ bào ngư óng ánh xà cừ, xanh tím như cầu vồng.
+3. Bào ngư bám đá rất chặt bằng một cái chân to; đảo Bạch Long Vĩ nổi tiếng có bào ngư.
+
+- **Nhiệm vụ ngoài đời:** Tìm trên bản đồ Việt Nam đảo Bạch Long Vĩ ở đâu trong vịnh Bắc Bộ.
+- **Tối nay dạy cả nhà:** Bào ngư chỉ có một mảnh vỏ và bám đá rất chặt.
+
 ## Xong mảng Vui chơi → Sinh vật nhỏ
 
 ### (hình vẽ) Cá ngựa (`ca_ngua`)
@@ -228,6 +471,87 @@
 
 - **Nhiệm vụ ngoài đời:** Hỏi cả nhà: ở quê mình, con tôm tít được gọi là gì?
 - **Tối nay dạy cả nhà:** Tôm tít đấm nhanh đến mức làm vỡ cả vỏ ốc.
+
+### (hình vẽ) Ốc mượn hồn (`oc_muon_hon`)
+
+1. Ốc mượn hồn thật ra là một loài cua có bụng mềm; nó ở nhờ trong vỏ ốc đã bỏ để che thân.
+2. Lớn lên vỏ chật, nó phải tìm vỏ mới rộng hơn.
+3. Có khi nhiều con xếp hàng theo cỡ quanh một vỏ trống, rồi lần lượt đổi vỏ cho nhau.
+
+- **Nhiệm vụ ngoài đời:** Xếp các đôi dép trong nhà theo cỡ từ nhỏ đến lớn, như hàng ốc mượn hồn đổi vỏ.
+- **Tối nay dạy cả nhà:** Ốc mượn hồn là cua ở nhờ vỏ ốc, và xếp hàng đổi vỏ theo cỡ.
+
+### 🦀 Cua ma (`cua_ma`)
+
+1. Cua ma có màu giống cát, chạy ngang rất nhanh rồi biến mất vào hang như bóng ma.
+2. Mắt cua ma nằm trên hai cuống dài, nhìn được gần như mọi phía.
+3. Ban ngày chúng ở trong hang mát, đêm xuống mới ra bãi kiếm ăn.
+
+- **Nhiệm vụ ngoài đời:** Thử đi ngang như cua quanh phòng: đi ngang hay đi thẳng nhanh hơn?
+- **Tối nay dạy cả nhà:** Cua ma chạy ngang rất nhanh và nhìn được gần như mọi phía.
+
+### (hình vẽ) Tôm bác sĩ (`tom_bac_si`)
+
+1. Tôm bác sĩ ăn những con ký sinh nhỏ và da chết trên mình cá lớn.
+2. Cá lớn đến “trạm rửa” của tôm, đứng yên và há miệng cho tôm vào làm sạch.
+3. Cá được sạch, tôm được ăn: hai bên cùng có lợi, nên cá lớn không ăn tôm bác sĩ.
+
+- **Nhiệm vụ ngoài đời:** Kể cho cả nhà một việc con và một người khác giúp nhau mà cả hai cùng có lợi.
+- **Tối nay dạy cả nhà:** Tôm bác sĩ làm sạch cho cá lớn, và cá lớn không ăn nó.
+
+### 🐡 Cá nóc (`ca_noc`)
+
+1. Khi gặp nguy, cá nóc nuốt thật nhiều nước để phình tròn, kẻ săn mồi khó nuốt.
+2. Nhiều loài cá nóc có chất độc rất mạnh; ở Việt Nam đã có người ngộ độc vì ăn cá nóc, nên tuyệt đối không tự ý ăn.
+3. Có loài cá nóc đực nhỏ xíu ở Nhật Bản bỏ nhiều ngày vẽ một “vòng tròn hoa văn” rất đẹp trên cát đáy biển.
+
+- **Nhiệm vụ ngoài đời:** Hít sâu làm phình bụng như cá nóc, đếm đến 4, rồi thở ra thật chậm. Làm 3 lần.
+- **Tối nay dạy cả nhà:** Cá nóc phình tròn để tự vệ, và nhiều loài có độc rất mạnh.
+
+### 🦞 Tôm gõ mõ (`tom_go_mo`)
+
+1. Tôm gõ mõ búng càng nhanh đến mức tạo ra một bọt khí nổ “tách”, làm choáng con mồi nhỏ.
+2. Cả đàn tôm gõ mõ búng càng làm biển kêu lách tách như rang ngô.
+3. Có loài tôm gõ mõ gần như mù sống chung hang với cá bống: tôm đào hang, cá đứng canh, tôm luôn để râu chạm vào cá.
+
+- **Nhiệm vụ ngoài đời:** Búng ngón tay thật kêu. Ai trong nhà búng kêu to nhất?
+- **Tối nay dạy cả nhà:** Tôm gõ mõ búng càng ra tiếng nổ, và sống chung với cá bống canh gác.
+
+### (hình vẽ) Cá bơn (`ca_bon`)
+
+1. Lúc mới nở, cá bơn bơi thẳng như cá thường, mỗi bên đầu một mắt.
+2. Lớn dần, một mắt từ từ dời sang bên kia, nên cá bơn trưởng thành có cả hai mắt cùng một bên.
+3. Nó nằm dẹt dưới đáy, đổi màu theo cát sỏi, chỉ để lộ hai con mắt.
+
+- **Nhiệm vụ ngoài đời:** Chơi trốn tìm: ai trốn được giống cá bơn, nằm im lẫn vào đồ vật xung quanh?
+- **Tối nay dạy cả nhà:** Cá bơn lớn lên thì một mắt dời sang bên kia đầu.
+
+### (hình vẽ) Sứa lược (`sua_luoc`)
+
+1. Sứa lược trông giống sứa nhưng không phải sứa, và không châm người.
+2. Dọc thân có 8 hàng lông bơi như răng lược, đập liên tục để nó trôi đi.
+3. Khi có ánh sáng chiếu vào, các hàng lông tách ánh sáng thành màu cầu vồng chạy dọc thân.
+
+- **Nhiệm vụ ngoài đời:** Soi đèn pin vào mặt sau một chiếc đĩa CD cũ: có thấy cầu vồng không?
+- **Tối nay dạy cả nhà:** Sứa lược không phải sứa, và ánh cầu vồng trên thân nó là do ánh sáng bị tách màu.
+
+### (hình vẽ) Hải tiêu (`hai_tieu`)
+
+1. Hải tiêu trưởng thành trông như một cái túi nhỏ bám trên đá, hút nước vào rồi phun ra.
+2. Khi còn nhỏ, nó bơi như con nòng nọc, có một sợi dây sống dọc lưng.
+3. Vì sợi dây sống ấy, hải tiêu là họ hàng gần của động vật có xương sống (như cá, như người) hơn là của san hô.
+
+- **Nhiệm vụ ngoài đời:** Hỏi cả nhà: con vật nào lúc nhỏ và lúc lớn trông khác hẳn nhau? (ếch, bướm…)
+- **Tối nay dạy cả nhà:** Hải tiêu trông như cái túi nhưng là họ hàng gần của chúng ta hơn là của san hô.
+
+### (hình vẽ) Cá thòi lòi (`ca_thoi_loi`)
+
+1. Cá thòi lòi sống ở bãi bùn rừng ngập mặn và đi được trên bùn bằng đôi vây khỏe.
+2. Ra khỏi nước, nó vẫn thở được nhờ giữ nước trong mang và thở qua da ướt.
+3. Mắt nó lồi lên trên đỉnh đầu, như kính tiềm vọng, để nhìn quanh khi nằm trong bùn.
+
+- **Nhiệm vụ ngoài đời:** Đố cả nhà: một con cá ra khỏi nước mà vẫn đi lại được là con gì?
+- **Tối nay dạy cả nhà:** Cá thòi lòi đi được trên bùn và thở được ngoài nước.
 
 ## Con vật ghé thăm
 

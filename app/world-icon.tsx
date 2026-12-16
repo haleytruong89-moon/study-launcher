@@ -180,8 +180,31 @@ function Shape({ s }: { s: SvgIcon }) {
       );
     }
     case "shell":
-      // n = 0 spiral (ốc), 1 oval (ốc tiền), 2 fan / clam (with a pearl when accent is light).
-      return s.n === 1 ? (
+      // n = 0 spiral (ốc), 1 oval (ốc tiền), 2 fan / clam (with a pearl when accent is light),
+      // 16/12/2026: 3 cone (ốc nón), 4 a hermit crab in its shell, 5 a long conch (tù và).
+      return s.n === 3 ? (
+        <>
+          <path d="M24 6 L38 38 Q24 44 10 38 Z" fill={c} />
+          <path d="M18 22 L22 26 L26 22 L30 26 M14 32 L18 35 L22 32 L26 35 L30 32 L34 35" stroke={a} strokeWidth="2" fill="none" strokeLinejoin="round" />
+        </>
+      ) : s.n === 4 ? (
+        <>
+          <circle cx="28" cy="22" r="13" fill={c} />
+          <path d="M28 22 m0 -8 a8 8 0 1 1 -7 4 a5 5 0 1 1 5 -1" stroke="#FFFFFF" strokeOpacity=".7" strokeWidth="2" fill="none" />
+          <path d="M18 32 L10 40 M20 34 L16 43 M24 35 L23 44" stroke={a} strokeWidth="3" strokeLinecap="round" />
+          <circle cx="12" cy="30" r="4.5" fill={a} />
+          <path d="M16 26 L13 19 M19 25 L18 18" stroke={a} strokeWidth="1.5" />
+          <circle cx="13" cy="18" r="1.8" fill="#1C1F1D" />
+          <circle cx="18" cy="17" r="1.8" fill="#1C1F1D" />
+        </>
+      ) : s.n === 5 ? (
+        <>
+          <path d="M24 4 Q36 14 37 26 Q34 40 24 44 Q14 40 11 26 Q12 14 24 4 Z" fill={c} />
+          {[14, 22, 30, 38].map((y) => (
+            <path key={y} d={`M${13 + Math.abs(26 - y) / 4} ${y} Q24 ${y + 5} ${35 - Math.abs(26 - y) / 4} ${y}`} stroke={a} strokeWidth="2" fill="none" />
+          ))}
+        </>
+      ) : s.n === 1 ? (
         <>
           <ellipse cx="24" cy="26" rx="16" ry="11" fill={c} />
           <path d="M14 26 L34 26" stroke={a} strokeWidth="2" />
@@ -356,6 +379,43 @@ function Shape({ s }: { s: SvgIcon }) {
               <rect x={x - 2} y={14 + (i % 2) * 6} width="4" height={32 - (i % 2) * 6} fill={c} />
               <circle cx={x} cy={14 + (i % 2) * 6} r="4" fill={a} />
             </g>
+          ))}
+        </>
+      );
+    // 16/12/2026: Biển, 9 more per area (no two things share a look).
+    case "table":
+      return (
+        <>
+          <path d="M21 26 L19 42 L29 42 L27 26 Z" fill={a} />
+          <ellipse cx="24" cy="22" rx="20" ry="7" fill={c} />
+          {[10, 17, 24, 31, 38].map((x) => (
+            <circle key={x} cx={x} cy="21" r="1.4" fill={a} />
+          ))}
+        </>
+      );
+    case "shrimp":
+      return (
+        <>
+          <path d="M10 16 Q24 6 36 14 Q42 20 38 30 Q34 38 24 36 L28 30 Q34 26 30 20 Q24 16 14 22 Z" fill={c} />
+          {[18, 24, 30].map((x) => (
+            <path key={x} d={`M${x} 13 Q${x + 4} 22 ${x - 2} 28`} stroke={a} strokeWidth="2.5" fill="none" />
+          ))}
+          <path d="M24 36 L16 42 M24 36 L20 44 M24 36 L26 44" stroke={c} strokeWidth="3" strokeLinecap="round" />
+          <path d="M11 17 L3 8 M12 18 L4 22" stroke={a} strokeWidth="1.5" strokeLinecap="round" />
+          <circle cx="13" cy="15" r="1.8" fill="#1C1F1D" />
+        </>
+      );
+    case "mudskipper":
+      return (
+        <>
+          <path d="M6 30 Q10 20 22 20 Q36 20 40 28 L46 22 L46 36 L40 32 Q30 38 18 36 Q8 36 6 30 Z" fill={c} />
+          <circle cx="13" cy="19" r="4" fill={c} />
+          <circle cx="19" cy="18" r="4" fill={c} />
+          <circle cx="13" cy="18" r="1.8" fill="#1C1F1D" />
+          <circle cx="19" cy="17" r="1.8" fill="#1C1F1D" />
+          <path d="M18 34 L12 42 M28 34 L26 42" stroke={a} strokeWidth="3" strokeLinecap="round" />
+          {[24, 30, 34].map((x) => (
+            <circle key={x} cx={x} cy="27" r="1.2" fill={a} />
           ))}
         </>
       );
