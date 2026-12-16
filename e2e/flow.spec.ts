@@ -2958,11 +2958,9 @@ test("R5 truyện của Nguyên: \"Xong rồi\" draws frame 1; Góc bình yên s
     await k.goto("/binh-yen");
     const side = k.getByRole("complementary", { name: "Nhìn lại 7 ngày" });
     await expect(side.getByRole("heading", { name: "Trang truyện hôm nay" })).toBeVisible();
-    const feelPanel = side.getByRole("group", { name: /^KHUNG 1 · CẢM XÚC/ });
-    await expect(feelPanel).toContainText("Bình yên…");
-    const studyPanel = side.getByRole("group", { name: /^KHUNG 2 · HỌC TẬP/ });
-    await expect(studyPanel).not.toContainText("Xong bài trên lớp");
-    await expect(studyPanel).toContainText("✓");
+    const todayPage = side.getByRole("article", { name: /^Trang / });
+    await expect(todayPage).toContainText(/bình yên/i);
+    await expect(todayPage.getByRole("group", { name: "Nhiệm vụ học: Bài hôm nay ✓" })).toBeVisible();
 
     // Hôm nay: Hồ sơ hôm nay (one true story, its tip and source) opens the shelf on tab Tuần.
     await k.goto("/today?tab=hom-nay");
