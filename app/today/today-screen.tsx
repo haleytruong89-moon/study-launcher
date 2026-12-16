@@ -23,7 +23,7 @@ import { DeskBand, useDesk } from "./desk-band";
 import type { DeskData } from "@/lib/desk/deskData";
 import { WorldMini, WorldNudge } from "./world";
 import { worldProgress } from "@/lib/world/areas";
-import { ComicToday } from "./comic";
+import { HoSoToday } from "./ho-so";
 import { IconPicker, WeeklyReviewCard } from "./today-extras";
 import { ProofSheet } from "./proof-sheet";
 import { ReportSheet } from "./report-sheet";
@@ -426,20 +426,8 @@ export function TodayScreen({
                 progress={wp}
               />
             )}
-            {/* R5: Nguyên's comic page of today (the feeling frame only when Góc bình yên is on). */}
-            {voice === "detective" && week && (
-              <ComicToday
-                key={s.localDate}
-                week={week}
-                s={s}
-                look={child.look}
-                pics={child.pics}
-                freeMinutes={view.rules.freeMinutes}
-                byEnabled={byEnabled && week.byEnabled}
-                color={color}
-                onOpen={() => selectTab("tuan")}
-              />
-            )}
+            {/* 16/12/2026: the detective voice's Hồ sơ hôm nay (replaces R5's comic page here; the comic stays on tab Tuần). */}
+            {voice === "detective" && <HoSoToday localDate={s.localDate} color={color} onOpen={() => selectTab("tuan")} />}
 
             {byEnabled && (
               <section aria-labelledby="by-invite" className="flex flex-col gap-3 rounded-[20px] bg-white p-4" style={{ boxShadow: "0 6px 18px rgba(28,31,29,0.08)" }}>
