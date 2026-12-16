@@ -306,9 +306,10 @@ describe("GET /api/calendar", () => {
     expect([body.today, body.from, body.to, body.days.length]).toEqual([TODAY, "2026-10-14", "2026-12-14", 62]);
     expect(env.tracker.depth).toBe(1);
     const q = env.tracker.log.map((l) => l.what);
-    expect(q).toHaveLength(7);
-    expect(seen.map((x) => x.table).sort()).toEqual(["app_slots", "day_sessions", "extra_classes", "homework_items", "subject_prefs", "task_templates", "timetables"]);
-    for (const x of seen) expect(x.filters).toContain(x.table === "app_slots" ? "eq(family_id,fam-1)" : "eq(child_id,child-1)");
+    expect(q).toHaveLength(8);
+    // 16/12/2026: + study_apps (tasks for an app turned off are not shown).
+    expect(seen.map((x) => x.table).sort()).toEqual(["app_slots", "day_sessions", "extra_classes", "homework_items", "study_apps", "subject_prefs", "task_templates", "timetables"]);
+    for (const x of seen) expect(x.filters).toContain(x.table === "app_slots" || x.table === "study_apps" ? "eq(family_id,fam-1)" : "eq(child_id,child-1)");
     expect(seen.find((x) => x.table === "homework_items")?.filters).toEqual(
       expect.arrayContaining(["is(archived_at,null)", "gte(due_date,2026-10-14)", "lte(due_date,2026-12-14)", "or(done_at.is.null,done_at.gte.2026-11-13T17:00:00.000Z)"]),
     );
