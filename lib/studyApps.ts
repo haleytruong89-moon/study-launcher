@@ -116,3 +116,22 @@ export function studyAppUrl(appUrl: string | undefined, slug: string): string {
   const base = (appUrl ?? "").replace(/\/+$/, "");
   return `${base}/on-tap/${slug}`;
 }
+
+/** The review app a task opens ("…/on-tap/<slug>…"), or null when it is not a review app. */
+export function onTapSlugOf(deepLink: string | null | undefined): string | null {
+  return /\/on-tap\/([a-z0-9][a-z0-9-]{1,47})(?:[/?#]|$)/.exec(deepLink ?? "")?.[1] ?? null;
+}
+
+/**
+ * 16/12/2026 (parent): a task given for a review app ends when the parent turns that app off
+ * ("Tắt app") — it leaves the child's list, calendar and evening plan; "Bật lại" brings it back.
+ * `live` = slugs of the apps that are on (null: they could not be read → keep every task, so a read
+ * error never makes the day shorter: fail-closed).
+ */
+export function keepLiveAppTasks<T extends { deep_link?: string | null }>(templates: readonly T[], live: ReadonlySet<string> | null): T[] {
+  if (!live) return [...templates];
+  return templates.filter((t) => {
+    const slug = onTapSlugOf(t.deep_link);
+    return slug === null || live.has(slug);
+  });
+}

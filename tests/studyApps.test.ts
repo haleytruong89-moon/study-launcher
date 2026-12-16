@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   appOrigin,
+  keepLiveAppTasks,
+  onTapSlugOf,
   studyAppCsp,
   studyAppHeaders,
   isStudyAppPathOf,
@@ -107,5 +109,19 @@ describe("studyAppUrl", () => {
   it("joins the launcher address and the slug", () => {
     expect(studyAppUrl("https://launcher.example.com/", "lap-pt")).toBe("https://launcher.example.com/on-tap/lap-pt");
     expect(studyAppUrl(undefined, "lap-pt")).toBe("/on-tap/lap-pt");
+  });
+});
+
+describe("keepLiveAppTasks — a task for an app turned off ends (16/12/2026)", () => {
+  const t = (deep_link: string | null) => ({ id: deep_link ?? "none", deep_link });
+  it("drops tasks whose review app is off, keeps the rest", () => {
+    const out = keepLiveAppTasks([t("https://x/on-tap/lsdl-6"), t("https://x/on-tap/toan-6?a=1"), t("https://english.example/app"), t(null)], new Set(["toan-6"]));
+    expect(out.map((x) => x.id)).toEqual(["https://x/on-tap/toan-6?a=1", "https://english.example/app", "none"]);
+  });
+  it("keeps every task when the apps could not be read (fail-closed)", () => {
+    expect(keepLiveAppTasks([t("/on-tap/lsdl-6")], null)).toHaveLength(1);
+  });
+  it("onTapSlugOf reads the slug only from an /on-tap/ link", () => {
+    expect([onTapSlugOf("/on-tap/hk1-anh-9/"), onTapSlugOf("https://x/on-tapx/a"), onTapSlugOf(null)]).toEqual(["hk1-anh-9", null, null]);
   });
 });

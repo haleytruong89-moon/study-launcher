@@ -13,6 +13,8 @@ import type {
   TaskTemplateInput,
 } from "@/lib/dayState";
 import { addDays, startOfLocalDay, weekStart } from "@/lib/time";
+import { keepLiveAppTasks } from "@/lib/studyApps";
+import { liveStudyAppSlugs } from "@/lib/studyAppsLive";
 
 /** What the loader returns besides the pure `DayInput`. */
 export interface LoadedDay {
@@ -181,6 +183,7 @@ export async function loadDay(db: SupabaseClient, childId: string, familyId: str
       .eq("child_id", childId)
       .eq("active", true),
     db.from("app_slots").select("id, kind, label, url, active").eq("family_id", familyId),
+    liveStudyAppSlugs(db, familyId),
     db
       .from("task_runs")
       .select("id, local_date, source, homework_item_id, template_id, started_at, done_at, proof_paths")
@@ -190,7 +193,7 @@ export async function loadDay(db: SupabaseClient, childId: string, familyId: str
     db.from("day_breaks").select("id, local_date, started_at, planned_minutes, ended_at").eq("child_id", childId).eq("local_date", today),
   ]);
   // A settings error rejects first, so it is still the error thrown (as when it was read alone).
-  const [{ settings, bankOk }, sessions, [profile, trust, homework, templates, slots, runs, overrides, breaks]] = await Promise.all([
+  const [{ settings, bankOk }, sessions, [profile, trust, homework, templates, slots, liveApps, runs, overrides, breaks]] = await Promise.all([
     settingsRead,
     sessionsRead,
     rest,
@@ -235,7 +238,8 @@ export async function loadDay(db: SupabaseClient, childId: string, familyId: str
         createdAt: h.created_at,
       }),
     ),
-    templates: must(templates, "task_templates").map(
+    // 16/12/2026: a task for a review app the parent turned off is no longer given.
+    templates: keepLiveAppTasks(must(templates, "task_templates"), liveApps).map(
       (t): TaskTemplateInput => ({
         id: t.id,
         part: t.part,

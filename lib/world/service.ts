@@ -1,3 +1,4 @@
+import { xuongDoneDays, type PlanMark } from "./xuong";
 import "server-only";
 import { voiceFor } from "@/lib/binhYen/catalog";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -56,9 +57,10 @@ async function finishedAreas(
   todayAreas: readonly ("study" | "skill")[] | null,
 ): Promise<{ date: string; pillar: Pillar }[]> {
   const admin = createAdminClient();
-  const [days, visits] = await Promise.all([
+  const [days, visits, plan] = await Promise.all([
     admin.from("day_sessions").select("local_date, part1_done_at, part2_done_at, free_started_at").eq("child_id", ctx.childId).gte("local_date", from).lte("local_date", to),
     admin.from("by_checkins").select("local_date").eq("child_id", ctx.childId).gte("local_date", from).lte("local_date", to),
+    admin.from("plan_items").select("local_date, kind, owner, status").eq("child_id", ctx.childId).eq("kind", "xuong").gte("local_date", from).lte("local_date", to),
   ]);
   if (days.error) throw new Error(`world.days: ${days.error.message}`);
   const out: { date: string; pillar: Pillar }[] = [];
@@ -78,6 +80,10 @@ async function finishedAreas(
   }
   if (visits.error) throw new Error(`world.visits: ${visits.error.message}`);
   for (const v of visits.data ?? []) out.push({ date: v.local_date as string, pillar: "feel" });
+  // 16/12/2026: a day whose Xưởng rows of Lịch tối nay are all Xong grows Học tập too (display only).
+  // A read error only waits for the next sync (the plan table is optional for the world).
+  if (plan.error) console.error("world.plan", plan.error.message);
+  for (const date of xuongDoneDays((plan.data ?? []) as PlanMark[])) out.push({ date, pillar: "study" });
   return out;
 }
 

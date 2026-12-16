@@ -18,12 +18,17 @@ export interface PlanDays {
 
 /** /on-tap/<slug> of the nearest-ending review app assigned to each child (bài bổ sung with a range). */
 async function fallbackSlugs(db: SupabaseClient, childIds: readonly string[], date: string): Promise<Map<string, string>> {
-  const { data } = await db.from("task_templates").select("*").in("child_id", [...childIds]).eq("active", true).like("deep_link", "%/on-tap/%");
+  const [{ data }, apps] = await Promise.all([
+    db.from("task_templates").select("*").in("child_id", [...childIds]).eq("active", true).like("deep_link", "%/on-tap/%"),
+    db.from("study_apps").select("slug").eq("active", true),
+  ]);
+  // 16/12/2026: never point a row at an app the parent turned off.
+  const live = apps.error ? null : new Set(((apps.data ?? []) as { slug: string }[]).map((r) => r.slug));
   const out = new Map<string, { slug: string; until: string }>();
   for (const t of (data ?? []) as { child_id: string; deep_link: string | null; active_from?: string | null; active_until?: string | null }[]) {
     if (!inDateRange({ activeFrom: t.active_from ?? null, activeUntil: t.active_until ?? null }, date)) continue;
     const slug = /\/on-tap\/([a-z0-9][a-z0-9-]{1,47})(?:[/?#]|$)/.exec(t.deep_link ?? "")?.[1];
-    if (!slug) continue;
+    if (!slug || (live && !live.has(slug))) continue;
     const until = t.active_until ?? "9999-12-31";
     const cur = out.get(t.child_id);
     if (!cur || until < cur.until) out.set(t.child_id, { slug, until });
