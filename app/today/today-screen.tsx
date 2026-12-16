@@ -35,6 +35,7 @@ import { useWeekDays } from "./use-week-days";
 import { useSchoolDay } from "./use-school-day";
 import { AfternoonCard } from "./afternoon-card";
 import { PlanCard } from "./plan-card";
+import { SchoolCard } from "./school-card";
 import { CalendarCard } from "./calendar-card";
 import { classPrep } from "@/lib/schedule/classPrep";
 import { useFastPoll, useTodaySync } from "./use-today-sync";
@@ -98,14 +99,6 @@ export function TodayScreen({
   const { week, loadWeek } = useWeekDays(tabRef, loadWeekRef);
   // 21/11/2026: one read of the school day (timetable, Ngày mai, làm trước buổi học thêm).
   const school = useSchoolDay(!!view && view.state.part1.complete && view.state.part2.complete);
-  // 22/11/2026: "Xem cả tuần ›" in Góc học tập opens Hôm nay at the wide week table.
-  const calendarScroll = useRef(false);
-  useEffect(() => {
-    if (tab !== "hom-nay" || !calendarScroll.current) return;
-    calendarScroll.current = false;
-    const id = window.setTimeout(() => document.getElementById("lich-cua-con")?.scrollIntoView({ block: "start" }), 60);
-    return () => window.clearTimeout(id);
-  }, [tab]);
   // H2b: the band's data lives here so switching tabs never redraws Góc học tập without it.
   const desk = useDesk(initialDesk, view ? view.state.part1.done + view.state.part2.done : 0);
   // /api/today: refresh, 30 s poll, 1-second tick (use-today-sync.ts).
@@ -460,6 +453,9 @@ export function TodayScreen({
               </section>
             )}
 
+            {/* 15/12/2026: today's lessons moved here from Góc học tập (it now ends with tomorrow's bag). */}
+            {/* Extra classes are in "Chiều nay" just below, so this card lists the lessons only. */}
+            <SchoolCard data={school.data ? { ...school.data, extrasToday: [] } : null} color={color} />
             {/* 21/11/2026 (Lát 3): afternoon school, extra classes and free time today. */}
             {school.data?.has && <AfternoonCard plan={school.data.today} extras={school.data.extras ?? []} date={s.localDate} nowMs={nowMs} color={color} />}
             {/* 14/12/2026: the evening plan from Xưởng ôn tập, own rows only (display only). */}
@@ -570,10 +566,6 @@ export function TodayScreen({
               school={school.data}
               prep={prep}
               onPrepSaved={school.setPrep}
-              onOpenCalendar={() => {
-                calendarScroll.current = true;
-                selectTab("hom-nay");
-              }}
             />
           </>
         )}

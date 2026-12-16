@@ -11,11 +11,10 @@ import { FreeMeterBox } from "./free-meter";
 import { plannable } from "@/lib/today/week";
 import { TUTOR_HOME, isMathSubject, tutorTaskHref } from "@/lib/tutor/entry";
 import { SitesCard } from "./sites-card";
-import { SchoolCard } from "./school-card";
 import { PrepCard } from "./prep-card";
 import type { SchoolDay } from "./use-school-day";
 import type { ClassPrep } from "@/lib/schedule/classPrep";
-import { CalendarCard } from "./calendar-card";
+import { studySteps, type StudyStep } from "@/lib/today/studySteps";
 import { taskName } from "@/lib/today/taskName";
 import { FilesFold, LamThem, OpenAppLink, TaskActions, TaskName, TaskRow, doneLine, isWaiting, whereLine, type TaskCtx } from "./today-parts";
 
@@ -27,7 +26,6 @@ import { FilesFold, LamThem, OpenAppLink, TaskActions, TaskName, TaskRow, doneLi
  */
 
 const SOFT_ROW = "#ECEEE8";
-const soft = (color: string) => `color-mix(in srgb, ${color} 12%, white)`;
 
 /** Today's tasks in the child's order (the saved plan first, then the rest in the usual order). */
 export function orderedToday(s: DayState, plan: string[] | null): TaskView[] {
@@ -61,6 +59,24 @@ function rowSub(i: TaskView, ctx: TaskCtx): string {
   return [whereLine(i) || i.note, dueText(i, ctx.today), i.minMinutes > 0 && !i.requiresProof ? `≥ ${i.minMinutes} phút` : null].filter(Boolean).join(" · ");
 }
 
+/** ① Làm bài hôm nay → ② Soạn bài ngày mai → ③ Giờ tự do (15/12/2026). Display only. */
+function StepBar({ steps, color }: { steps: StudyStep[]; color: string }) {
+  return (
+    <ol aria-label="Các bước tối nay" className="flex flex-wrap gap-2">
+      {steps.map((st, n) => {
+        const look = st.state === "done" ? { background: "#E3F0E6", color: "#24603A" } : st.state === "now" ? { background: color, color: "#fff" } : { background: "#ECEEE8", color: "#4A4F4C" };
+        return (
+          <li key={st.key} aria-current={st.state === "now" ? "step" : undefined} className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold" style={look}>
+            <span aria-hidden>{st.state === "done" ? "✓" : ["①", "②", "③"][n]}</span>
+            <span>{st.label}</span>
+            {st.count && <span className="font-semibold opacity-85">{st.count}</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export function StudyCorner({
   s,
   view,
@@ -76,7 +92,6 @@ export function StudyCorner({
   school = null,
   prep = [],
   onPrepSaved,
-  onOpenCalendar,
 }: {
   s: DayState;
   view: TodayView;
@@ -98,8 +113,6 @@ export function StudyCorner({
   /** 21/11/2026: tasks to finish before the next extra class (classPrep). */
   prep?: ClassPrep[];
   onPrepSaved?: (ticked: string[], doneAt: string | null) => void;
-  /** 22/11/2026: "Xem cả tuần ›" → the wide week table on Hôm nay. */
-  onOpenCalendar?: () => void;
 }) {
   // 16/11/2026: the saved-up free minutes, visible where the child works.
   const meter = freeMeter(s, freeMinutes, ctx.nowMs);
@@ -140,14 +153,6 @@ export function StudyCorner({
     if (at < 0 || to < 0 || to >= keys.length) return;
     [keys[at], keys[to]] = [keys[to] as string, keys[at] as string];
     save(keys);
-  }
-
-  function pick(key: string) {
-    setPicked(key);
-    // Below lg the work panel sits under the list: bring it into view.
-    if (window.matchMedia("(min-width: 1024px)").matches) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.requestAnimationFrame(() => document.getElementById("ht-work")?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" }));
   }
 
   /**
@@ -206,22 +211,37 @@ export function StudyCorner({
     stopDrag.current = stop;
   }
 
+  const steps = studySteps(s, { hasSchool: !!school?.has, prep: school?.prep ?? null });
+  const complete = s.part1.complete && s.part2.complete;
+  const doneKeys = new Set([...s.part1.items, ...s.part2.items].filter((i) => i.state === "done").map((i) => i.key));
+  const workPanel = (inline: boolean) => (
+    <section id="ht-work" aria-label="Khung làm bài" className="flex min-w-0 flex-col gap-3">
+      <WorkPanel item={current} ctx={ctx} tutor={tutor} prepLabel={current ? (prepLabel.get(current.key) ?? null) : null} inline={inline} />
+    </section>
+  );
+
+  if (focus) {
+    return (
+      <div className="mx-auto flex w-full max-w-[640px] flex-col">
+        <div className="rounded-[20px] border border-ink/10 bg-white p-[18px]">{workPanel(false)}</div>
+      </div>
+    );
+  }
+
   return (
-    <div className={focus ? "mx-auto flex w-full max-w-[640px] flex-col" : "grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start"}>
-      {!focus && (
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+      <div className="flex min-w-0 flex-col gap-4">
         <section aria-labelledby="ht-list" className="flex min-w-0 flex-col gap-3 rounded-[20px] border border-ink/10 bg-white p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
             <h3 id="ht-list" className="text-[19px] font-bold">
-              Thứ tự hôm nay
+              Bài hôm nay của con
             </h3>
-            <span className="flex flex-col items-end text-right">
-              <span className="text-[13px] font-semibold text-ink/75">còn {leftCount(s)} việc</span>
-              <span className="text-xs text-ink/60">
-                Bài tập {s.part1.done}/{s.part1.total} · Kỹ năng {s.part2.done}/{s.part2.total}
-              </span>
-            </span>
+            <span className="text-[13px] font-semibold text-ink/75">còn {leftCount(s)} việc</span>
           </div>
-          <p className="text-[13px] text-ink/70">Kéo ⋮⋮ hoặc bấm ↑ ↓ để xếp. Kỹ năng làm xen kẽ lúc nào cũng được. Thứ tự chỉ để con dễ làm, không đổi giờ khóa/mở máy.</p>
+          <StepBar steps={steps} color={color} />
+          {/* The suggested or running task is not one of today's rows (e.g. a "Làm trước ★" pick): its panel goes on top. */}
+          {current && !list.some((i) => i.key === current.key) && <div className="rounded-[14px] border-2 p-3" style={{ borderColor: color }}>{workPanel(false)}</div>}
+          <p className="text-[13px] text-ink/70">Bấm vào bài để mở. Kéo ⋮⋮ hoặc bấm ↑ ↓ để xếp; thứ tự chỉ để con dễ làm, không đổi giờ khóa/mở máy.</p>
           {list.length === 0 ? (
             <p className="text-sm text-ink/70">Hôm nay không có việc nào.</p>
           ) : (
@@ -230,16 +250,18 @@ export function StudyCorner({
                 const done = item.state === "done";
                 const selected = current?.key === item.key;
                 const over = drag?.over === item.key;
+                // The open row shows its work panel right under the title (15/12/2026: no separate big panel).
+                const sub = rowSub(item, ctx);
                 return (
                   <li
                     key={item.key}
                     data-key={item.key}
                     aria-label={taskName(item)}
-                    className={`grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-2 rounded-[14px] border-2 px-2 py-1.5 ${done ? "opacity-60" : ""}`}
+                    className={`grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-2 rounded-[14px] border-2 px-2 py-1.5 ${done && !selected ? "opacity-60" : ""}`}
                     style={{
                       borderColor: selected || over ? color : "transparent",
                       borderStyle: over ? "dashed" : "solid",
-                      background: selected ? soft(color) : SOFT_ROW,
+                      background: selected ? "#fff" : SOFT_ROW,
                       opacity: drag?.key === item.key ? 0.4 : undefined,
                     }}
                   >
@@ -251,7 +273,7 @@ export function StudyCorner({
                     >
                       ⋮⋮
                     </span>
-                    <button type="button" onClick={() => pick(item.key)} aria-pressed={selected} className="flex min-h-[52px] min-w-0 flex-col items-start gap-0.5 rounded-xl p-1 text-left">
+                    <button type="button" onClick={() => setPicked(item.key)} aria-pressed={selected} aria-expanded={selected} className="flex min-h-[52px] min-w-0 flex-col items-start gap-0.5 rounded-xl p-1 text-left">
                       <span className="rounded-full px-2 py-px text-[11px] font-bold text-white" style={{ background: tagColor(item, color) }}>
                         {tagLabel(item)}
                       </span>
@@ -259,7 +281,7 @@ export function StudyCorner({
                         <TaskName item={item} />
                         {item.state === "running" ? " · đang làm" : item.extra ? " · đang làm thêm" : ""}
                       </b>
-                      {rowSub(item, ctx) && <span className="text-[13px] text-ink/70">{rowSub(item, ctx)}</span>}
+                      {sub && <span className="text-[13px] text-ink/70">{sub}</span>}
                       {prepLabel.has(item.key) && <PrepChip label={prepLabel.get(item.key) as string} />}
                     </button>
                     {done ? (
@@ -289,6 +311,7 @@ export function StudyCorner({
                         </button>
                       </span>
                     )}
+                    {selected && <div className="col-span-full border-t border-ink/10 px-1 pt-3 pb-2 sm:pl-9">{workPanel(true)}</div>}
                   </li>
                 );
               })}
@@ -313,43 +336,34 @@ export function StudyCorner({
             </ul>
           )}
         </section>
-      )}
 
-      {focus ? (
-        <section id="ht-work" aria-label="Khung làm bài" className="flex min-w-0 scroll-mt-4 flex-col gap-3 rounded-[20px] border border-ink/10 bg-white p-[18px]">
-          <WorkPanel item={current} ctx={ctx} tutor={tutor} prepLabel={current ? (prepLabel.get(current.key) ?? null) : null} />
-        </section>
-      ) : (
-        // The right column: the work panel, then the small cards ("Lịch của con" short form). The
-        // column is sticky as a whole; below lg it stacks under the list like before.
-        <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4">
-          <section id="ht-work" aria-label="Khung làm bài" className="flex min-w-0 scroll-mt-4 flex-col gap-3 rounded-[20px] border border-ink/10 bg-white p-[18px]">
-            <WorkPanel item={current} ctx={ctx} tutor={tutor} prepLabel={current ? (prepLabel.get(current.key) ?? null) : null} />
-          </section>
+        {steps.some((st) => st.key === "prep") &&
+          (school?.prep && onPrepSaved ? (
+            <PrepCard prep={school.prep} color={color} onSaved={onPrepSaved} doneTasks={doneKeys} step="②" />
+          ) : (
+            <section aria-label="Soạn bài cho ngày mai" className="flex flex-col gap-1 rounded-[20px] border border-dashed border-ink/20 px-[18px] py-3">
+              <h3 className="font-bold text-ink/80">② Soạn bài cho ngày mai</h3>
+              <p className="text-[13px] text-ink/70">Danh sách sách vở, đồ dùng, đồng phục theo thời khóa biểu ngày mai sẽ hiện khi con xong bài hôm nay, hoặc từ 19:00.</p>
+            </section>
+          ))}
+
+        <section aria-labelledby="ht-free" className="flex flex-col gap-2">
+          <h3 id="ht-free" className="font-bold" style={{ color: complete ? color : undefined }}>
+            ③ {s.free.startedAt ? "Giờ tự do" : complete ? "Xong bài rồi! Giờ tự do mở được" : "Giờ tự do mở khi xong bài ở bước ①"}
+          </h3>
+          {complete && !s.free.startedAt && <p className="text-[13px] text-ink/70">Bấm “Bắt đầu giờ tự do” ở khung trạng thái phía trên. Soạn bài ngày mai không bắt buộc để mở máy, chỉ giúp sáng mai đỡ vội.</p>}
           {meter && <FreeMeterBox m={meter} color={color} />}
-          {/* 21/11/2026: door ① moved here (parent's sketch): "Thứ tự hôm nay" is first on the page. */}
-          {tutor && <TutorCard color={color} />}
-          {school?.prep && onPrepSaved && (
-            <PrepCard
-              prep={school.prep}
-              color={color}
-              onSaved={onPrepSaved}
-              doneTasks={new Set([...s.part1.items, ...s.part2.items].filter((i) => i.state === "done").map((i) => i.key))}
-            />
-          )}
-          <SchoolCard data={school} color={color} />
-          {/* 22/11/2026 (parent): short here; the wide week table is on Hôm nay ("Xem cả tuần ›"). */}
-          <CalendarCard
-            variant="compact"
-            today={s.localDate}
-            color={color}
-            runningKey={ctx.runningTimed?.key ?? null}
-            nowMs={ctx.nowMs}
-            onOpenFull={onOpenCalendar}
-          />
-          <SitesCard color={color} />
-        </div>
-      )}
+        </section>
+      </div>
+
+      <aside aria-labelledby="ht-tools" className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-4">
+        <h3 id="ht-tools" className="text-[13px] font-bold tracking-[0.07em] text-ink/60 uppercase">
+          Công cụ học
+        </h3>
+        {/* Door ① to the tutor (14/11/2026), now in the tools column. */}
+        {tutor && <TutorCard color={color} />}
+        <SitesCard color={color} />
+      </aside>
     </div>
   );
 }
@@ -388,12 +402,12 @@ export function TutorCard({ color }: { color: string }) {
 }
 
 /** The work panel (artifact workPanel): what the child works on, a big timer, the buttons. */
-function WorkPanel({ item, ctx, tutor, prepLabel = null }: { item: TaskView | null; ctx: TaskCtx; tutor: boolean; prepLabel?: string | null }) {
+function WorkPanel({ item, ctx, tutor, prepLabel = null, inline = false }: { item: TaskView | null; ctx: TaskCtx; tutor: boolean; prepLabel?: string | null; inline?: boolean }) {
   if (!item) {
     return (
       <>
         <h3 className="text-[19px] font-bold">Xong hết việc hôm nay rồi!</h3>
-        <p className="text-sm text-ink/70">Xem giờ tự do ở thẻ phía trên.</p>
+        <p className="text-sm text-ink/70">Xem bước ② và ③ ở dưới danh sách.</p>
       </>
     );
   }
@@ -403,7 +417,7 @@ function WorkPanel({ item, ctx, tutor, prepLabel = null }: { item: TaskView | nu
         <span className={EYEBROW} style={{ color: ctx.color }}>
           {tagLabel(item)}
         </span>
-        <h3 className="text-[23px] leading-tight font-bold">
+        <h3 className={inline ? "sr-only" : "text-[23px] leading-tight font-bold"}>
           <TaskName item={item} /> ✓
         </h3>
         <p className="text-sm text-ink/70">Đã xong. Chọn việc khác trong danh sách.</p>
@@ -426,17 +440,17 @@ function WorkPanel({ item, ctx, tutor, prepLabel = null }: { item: TaskView | nu
         <span className={EYEBROW} style={{ color: ctx.color }}>
           {isExtraRun(item) ? "Đang làm thêm" : item.state === "running" ? "Đang làm" : "Việc tiếp theo"} · {tagLabel(item)}
         </span>
-        <h3 className="text-[26px] leading-tight font-bold break-words">
+        <h3 className={inline ? "sr-only" : "text-[26px] leading-tight font-bold break-words"}>
           <TaskName item={item} />
         </h3>
-        {sub && <p className="text-[15px] text-ink/75">{sub}</p>}
-        {prepLabel && (
+        {sub && !inline && <p className="text-[15px] text-ink/75">{sub}</p>}
+        {prepLabel && !inline && (
           <span className="self-start">
             <PrepChip label={prepLabel} />
           </span>
         )}
       </div>
-      <StudyTimer item={item} ctx={ctx} />
+      <StudyTimer item={item} ctx={ctx} small={inline} />
       {isWaiting(item, ctx) && <p className="text-sm font-semibold text-ink/80">Làm xong “{ctx.runningTimed ? taskName(ctx.runningTimed) : ""}” rồi bắt đầu việc này.</p>}
       <TaskActions item={item} ctx={ctx} />
       {tutor && isMathSubject(item.subject) && (
@@ -463,14 +477,14 @@ function WorkPanel({ item, ctx, tutor, prepLabel = null }: { item: TaskView | nu
  * Big timer of the work panel; ctx.nowMs carries the server offset (never the laptop alone).
  * R7a: minutes only ("còn 12 phút", "đã làm 25 phút"), never a ticking seconds clock.
  */
-function StudyTimer({ item, ctx }: { item: TaskView; ctx: TaskCtx }) {
+function StudyTimer({ item, ctx, small = false }: { item: TaskView; ctx: TaskCtx; small?: boolean }) {
   const timed = !item.requiresProof && item.minMinutes > 0;
   const ms = timerMs(item, ctx.nowMs);
   const ready = timed && item.state === "running" && ms === 0;
   const label = studyTimerLabel(item, ctx.nowMs);
   return (
     <div className="flex flex-col gap-1.5">
-      <div role="timer" aria-live="off" className={`leading-tight font-extrabold text-balance ${label.length > 14 ? "text-[28px] sm:text-[34px]" : "text-[44px]"}`} style={{ color: ctx.color }}>
+      <div role="timer" aria-live="off" className={`leading-tight font-extrabold text-balance ${small ? "text-[22px]" : label.length > 14 ? "text-[28px] sm:text-[34px]" : "text-[44px]"}`} style={{ color: ctx.color }}>
         {label}
       </div>
       <p className="text-[13px] text-ink/70">

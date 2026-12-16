@@ -46,7 +46,7 @@ test("Lịch học: the child edits the timetable + adds an extra class; the par
     const password = `Lh-${randomBytes(9).toString("base64url")}`;
     expect((await db.auth.admin.updateUserById(kid?.id as string, { password })).error).toBeNull();
     await login(k, u.user?.email ?? "", password);
-    await k.goto("/today");
+    await k.goto("/today?tab=hom-nay");
     await k.getByRole("region", { name: "Lịch của con" }).getByRole("link", { name: "Sửa lịch học" }).click();
     await k.waitForURL(/\/lich-hoc/);
 

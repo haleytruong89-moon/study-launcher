@@ -7,7 +7,7 @@ import { addDays, isoWeekday, localDate } from "../lib/time";
 /**
  * Lịch học con tự quản, Lát 2 (21/11/2026):
  * - an extra class tomorrow that gives homework on an app pulls that app's task to the top of
- *   "Thứ tự hôm nay" (no saved order), with the chip "⏰ Mai học thêm …";
+ *   "Bài hôm nay của con" (no saved order), with the chip "⏰ Mai học thêm …";
  * - once the day is complete, "Chuẩn bị cho ngày mai" shows (before 19:00 too); the child ticks
  *   every row and the parent sees "Chuẩn bị cho …: ✓".
  * Rows added here are removed in `finally`.
@@ -92,7 +92,7 @@ test("Ngày mai: app homework before tomorrow's extra class comes first; the chi
     expect((await db.auth.admin.updateUserById(childId, { password })).error).toBeNull();
     await login(k, u.user?.email ?? "", password);
     await k.goto("/today");
-    const first = k.getByRole("list", { name: "Thứ tự hôm nay" }).getByRole("listitem").first();
+    const first = k.getByRole("list", { name: "Bài hôm nay của con" }).getByRole("listitem").first();
     await expect(first).toContainText("LH2 Practice");
     await expect(first).toContainText("Mai học thêm Tiếng Anh LH2 14:00");
 

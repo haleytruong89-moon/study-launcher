@@ -163,13 +163,12 @@ test("22/11/2026: the wide week table shows the school lessons, the uniform and 
 
     const { email, password } = await childLogin(childId);
     await login(page, email, password);
-    // Góc học tập has the short card; "Xem cả tuần ›" opens the wide table on Hôm nay.
+    // 15/12/2026: the calendar lives on Hôm nay only (Góc học tập ends with tomorrow's bag).
     await page.goto("/today?tab=hoc-tap");
-    const small = page.getByRole("region", { name: "Lịch của con" });
-    await expect(small.getByRole("link", { name: "Sửa lịch học" })).toBeVisible();
-    await small.getByRole("button", { name: "Xem cả tuần ›" }).click();
-    await expect(page).toHaveURL(/tab=hom-nay/);
+    await expect(page.getByRole("region", { name: "Lịch của con" })).toHaveCount(0);
+    await page.goto("/today?tab=hom-nay");
     const card = page.getByRole("region", { name: "Lịch của con" });
+    await expect(card.getByRole("link", { name: "Sửa lịch học" })).toBeVisible();
     await card.getByRole("button", { name: "Tuần", exact: true }).click();
     const week = card.getByRole("group", { name: isoWeekday(today) === 7 ? "Tuần tới" : "Tuần này" });
     await expect(week).toContainText("LH4 Toán");
