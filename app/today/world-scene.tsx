@@ -20,7 +20,7 @@ export const sceneKeyOf = (key: string | null | undefined): SceneKey => sceneOf(
 /** Height of each area's layer (% from the top), per world. */
 const ROWS: Record<SceneKey, Record<Pillar, number>> = {
   rung: { study: 28, skill: 45, feel: 73, play: 88 }, // 25/11: fruits 48 → 45, on the crowns
-  bien: { play: 36, study: 64, feel: 77, skill: 89 },
+  bien: { play: 32.25, study: 64.6, feel: 77, skill: 89 }, // 16/12: 15 per row, kept clear of the visitors' bands
   vu_tru: { feel: 15, study: 36, skill: 57, play: 85 },
   nui_lua: { study: 42, play: 59, skill: 74, feel: 89 },
 };
@@ -32,7 +32,7 @@ const DEFAULT_ROWS: Record<Pillar, number> = { study: 30, skill: 52, feel: 71, p
  */
 const MOVE_ROWS: Record<SceneKey, Record<Move, readonly number[]>> = {
   rung: { fly: [12], float: [12], swim: [38], hop: [61], still: [61] },
-  bien: { fly: [16], float: [16], swim: [16, 50], hop: [50], still: [50] },
+  bien: { fly: [16], float: [16], swim: [16, 48.5], hop: [48.5], still: [48.5] },
   vu_tru: { fly: [26, 47], float: [26, 47], swim: [26, 47], hop: [71], still: [71] },
   nui_lua: { fly: [14, 26], float: [14, 26], swim: [26], hop: [24, 14], still: [26] },
 };
@@ -44,9 +44,12 @@ const MOVE_CLASS: Record<Move, string> = { fly: "w-fly", hop: "w-hop", swim: "w-
 /**
  * 6 things per area in fixed columns; the top-right corner stays clear for nothing (the count
  * is in the heading). Kept inside the frame so a grown (48 px) thing is not cut at the edge.
+ * 16/12/2026: an area with more things (`of`, Biển has 15) spreads them evenly across the
+ * width, one up and one down, each still in a fixed place whatever grows first.
  */
-export function thingPlace(t: Pick<ThingView, "pillar" | "slot">, rows: Record<Pillar, number>, shift = 0): { left: number; top: number } {
-  const left = 9 + (t.slot % 6) * 16.4;
+export function thingPlace(t: Pick<ThingView, "pillar" | "slot"> & { of?: number }, rows: Record<Pillar, number>, shift = 0): { left: number; top: number } {
+  const of = t.of ?? 6;
+  const left = of > 6 ? 9 + (t.slot * 81) / (of - 1) : 9 + (t.slot % 6) * 16.4;
   const top = rows[t.pillar] + (t.slot % 2 === 0 ? -2 : 2);
   return { left: Math.min(left, 90) + shift, top: Math.min(top, 87) };
 }
