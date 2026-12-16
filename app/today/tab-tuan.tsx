@@ -10,8 +10,9 @@ import { FeedbackForm } from "./feedback";
 import { FeelWeek, WeekAreas, WeekProgress, type FeelLook } from "./tabs";
 import { WorldTab } from "./world";
 import { ComicVolume } from "./comic";
+import { HoSoShelf } from "./ho-so";
 
-/** Tab "Tuần": An's world, Nguyên's comic volume, the child's own week and the week progress. */
+/** Tab "Tuần": An's world, Nguyên's shelf of Hồ sơ nhân vật and comic volume, the child's own week and the week progress. */
 export function TuanTab({
   s,
   view,
@@ -36,6 +37,7 @@ export function TuanTab({
   return (
     <>
       {hasWorld && <WorldTab color={color} onWorld={onWorld} />}
+      {voice === "detective" && <HoSoShelf localDate={s.localDate} color={color} />}
       {voice === "detective" && (
         <section aria-labelledby="comic-volume" className="flex flex-col gap-3 rounded-2xl border border-ink/10 bg-white p-4">
           {week ? (

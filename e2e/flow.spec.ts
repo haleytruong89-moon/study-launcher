@@ -2879,7 +2879,7 @@ test("R6a thấy ngay: a region tile on Hôm nay opens Góc bình yên at that r
   }
 });
 
-test("R5 truyện của Nguyên: \"Xong rồi\" draws frame 1; Hôm nay shows today's comic page; Tập của tuần has a cover, pages and a shelf; child-only week route", async ({ page, browser }) => {
+test("R5 truyện của Nguyên: \"Xong rồi\" draws frame 1; Góc bình yên shows today's comic page; Hôm nay shows Hồ sơ hôm nay; Tập của tuần has a cover, pages and a shelf; child-only week route", async ({ page, browser }) => {
   const db = admin();
   const { data: kid } = await db.from("profiles").select("id, family_id, grade").eq("role", "child").single();
   const childId = kid?.id as string;
@@ -2953,14 +2953,29 @@ test("R5 truyện của Nguyên: \"Xong rồi\" draws frame 1; Hôm nay shows to
     // The 4 areas of the week are still there.
     await expect(k.getByRole("heading", { name: "Tuần này của con" })).toBeVisible();
 
-    // Hôm nay: today's comic page — frame 1 (the visit) and frame 2 (Phần 1) are drawn.
-    await k.goto("/today?tab=hom-nay");
-    await expect(k.getByRole("heading", { name: "Trang truyện hôm nay" })).toBeVisible();
-    const feelPanel = k.getByRole("group", { name: /^KHUNG 1 · CẢM XÚC/ });
+    // Today's comic page (16/12/2026: in Góc bình yên's "Nhìn lại 7 ngày"; Hôm nay has Hồ sơ hôm nay) —
+    // frame 1 (the visit) and frame 2 (Phần 1) are drawn.
+    await k.goto("/binh-yen");
+    const side = k.getByRole("complementary", { name: "Nhìn lại 7 ngày" });
+    await expect(side.getByRole("heading", { name: "Trang truyện hôm nay" })).toBeVisible();
+    const feelPanel = side.getByRole("group", { name: /^KHUNG 1 · CẢM XÚC/ });
     await expect(feelPanel).toContainText("Bình yên…");
-    const studyPanel = k.getByRole("group", { name: /^KHUNG 2 · HỌC TẬP/ });
+    const studyPanel = side.getByRole("group", { name: /^KHUNG 2 · HỌC TẬP/ });
     await expect(studyPanel).not.toContainText("Xong bài trên lớp");
     await expect(studyPanel).toContainText("✓");
+
+    // Hôm nay: Hồ sơ hôm nay (one true story, its tip and source) opens the shelf on tab Tuần.
+    await k.goto("/today?tab=hom-nay");
+    const hoSo = k.getByRole("region", { name: "🔍 Hồ sơ hôm nay" });
+    await expect(hoSo).toContainText("Bí kíp cho con:");
+    await expect(hoSo).toContainText("Nguồn:");
+    await expect(k.getByRole("heading", { name: "Trang truyện hôm nay" })).toHaveCount(0);
+    await hoSo.getByRole("button", { name: "Mở kệ hồ sơ →" }).click();
+    const hsShelf = k.getByRole("region", { name: "🗄️ Kệ hồ sơ nhân vật" });
+    await expect(hsShelf.getByRole("list", { name: "Tầng Người đổi thế giới" }).getByRole("button")).not.toHaveCount(0);
+    await expect(hsShelf.getByRole("article")).toContainText("Bí kíp cho con:");
+    await hsShelf.getByRole("group", { name: "Hôm nay con thấy" }).getByRole("button", { name: "Muốn bỏ cuộc" }).click();
+    await expect(hsShelf.getByRole("region", { name: "Chuyện cho lúc muốn bỏ cuộc" })).toBeVisible();
     const nav = k.getByRole("navigation", { name: "Các mục của con" });
     await expect(nav.getByRole("link", { name: "Tập của tuần" })).toBeVisible();
 
@@ -2977,6 +2992,7 @@ test("R5 truyện của Nguyên: \"Xong rồi\" draws frame 1; Hôm nay shows to
     await k.goto("/today?tab=hom-nay");
     await expect(nav.getByRole("link", { name: "Thế giới" })).toBeVisible();
     await expect(k.getByRole("heading", { name: "Trang truyện hôm nay" })).toHaveCount(0);
+    await expect(k.getByRole("region", { name: "🔍 Hồ sơ hôm nay" })).toHaveCount(0);
     await kCtx.close();
 
     // Parents never get the child's week (feelings are the child's own).
