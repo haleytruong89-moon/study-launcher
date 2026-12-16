@@ -194,6 +194,19 @@ describe("P2: template cells, yield hints, English alert", () => {
     expect([...yieldHints(d.rows, doneBefore, 20 * 60 + 22)]).toEqual([]);
   });
 
+  it("yieldHints: a morning row left unmarked does not make an afternoon Xưởng row yield (15/12/2026)", () => {
+    const d = childDay({
+      ...base,
+      items: [
+        item({ id: "thi", starts: "08:20", ends: "09:20", kind: "thi", owner: "me" }),
+        item({ id: "x", shift: null, starts: "16:00", ends: "17:00", kind: "xuong", owner: "con" }),
+      ],
+    });
+    const st = (r: { status: PlanStatus | null }) => r.status;
+    expect([...yieldHints(d.rows, st, 11 * 60 + 42)]).toEqual([]);
+    expect([...yieldHints(d.rows, st, 16 * 60 + 10)]).toEqual([]);
+  });
+
   it("English homework for tomorrow's class turns red from 21:00", () => {
     const input = {
       ...base,
